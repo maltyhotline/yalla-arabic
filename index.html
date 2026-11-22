@@ -308,12 +308,20 @@ function lv(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
 if('speechSynthesis' in window){lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}}
 function arVoice(){return voices.find(v=>/^ar[-_]eg/i.test(v.lang))||voices.find(v=>/^ar/i.test(v.lang))||null}
 function wave(on){document.querySelectorAll('.wave').forEach(w=>w.classList.toggle('on',!!on))}
-function say(txt,slow){
-  if(!('speechSynthesis' in window)){toast('Speech is not available here');return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,''));const v=arVoice();
-    if(v){u.voice=v;u.lang=v.lang}else{u.lang='ar-EG'}
-    u.rate=slow?0.5:S.set.rate;u.onstart=()=>wave(1);u.onend=u.onerror=()=>wave(0);speechSynthesis.speak(u);
-    if(voices.length&&!v)toast('No Arabic voice installed on this device')}catch(e){}
+let UT=null;
+function vinfo(){lv();const ar=voices.filter(v=>/^ar/i.test(v.lang));return voices.length+' voices on this device. Arabic: '+(ar.length?ar.map(v=>v.name+' ('+v.lang+')').join(', '):'none found')}
+function say(txt,slow,test){
+  if(!('speechSynthesis' in window)){toast('Speech is not available in this browser');return}
+  try{const ss=window.speechSynthesis;lv();
+    if(ss.speaking||ss.pending)ss.cancel();
+    try{ss.resume()}catch(e){}
+    const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,'').replace(/[؟?]/g,''));const v=arVoice();
+    if(v){u.voice=v;u.lang=v.lang}else{u.lang='ar-SA'}
+    u.rate=slow?0.5:S.set.rate;u.volume=1;
+    u.onstart=()=>wave(1);u.onend=()=>wave(0);u.onerror=ev=>{wave(0);toast('Speech error: '+(ev&&ev.error||'unknown'))};
+    UT=u;ss.speak(u);
+    if(test)toast(v?'Using voice: '+v.name+' ('+v.lang+')':'No Arabic voice found. Install one in Settings.');
+    else if(voices.length&&!v)toast('No Arabic voice installed on this device')}catch(e){toast('Speech failed: '+e.message)}
 }
 function playId(id,slow){const c=BY[id];if(c)say(c.ar,slow)}
 
@@ -381,7 +389,7 @@ function vProg(){
   <div class="small mute">Playback speed</div><div class="seg" style="margin:6px 0 12px">${[[0.6,'Slow'],[0.8,'Normal'],[1,'Fast']].map(x=>`<button class="${S.set.rate===x[0]?'on':''}" data-act="setr" data-n="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="small mute">Auto-play audio on reveal</div><div class="seg" style="margin:6px 0 12px"><button class="${S.set.auto?'on':''}" data-act="seta" data-n="1">On</button><button class="${!S.set.auto?'on':''}" data-act="seta" data-n="0">Off</button></div>
   <button class="btn ghost" data-act="reset">Reset all progress</button></div>
-  <div class="small mute" style="margin-top:14px">Audio uses your device's built-in Arabic voice. It reads standard Arabic, so Egyptian pronunciation can differ slightly. Follow the phonetics for the Egyptian sound.</div>`}
+  <h2>Voice check</h2><div class="card"><div class="small mute" id="vinfo">Tap the button to test audio.</div><button class="btn" style="margin-top:10px" data-act="vtest">🔊 Test voice</button><div class="small mute" style="margin-top:8px">If you hear nothing: turn the volume up, switch off silent mode, and make sure an Arabic voice is installed in Settings > Accessibility > Read &amp; Speak > Voices.</div></div><div class="small mute" style="margin-top:14px">Audio uses your device's built-in Arabic voice. It reads standard Arabic, so Egyptian pronunciation can differ slightly. Follow the phonetics for the Egyptian sound.</div>`}
 
 /* ---------- card face ---------- */
 function face(c){const k=CAT[c.cat];
@@ -469,6 +477,7 @@ document.addEventListener('click',e=>{
   case'setn':S.set.n=+t.dataset.n;save();render();break;
   case'setr':S.set.rate=+t.dataset.n;save();render();break;
   case'seta':S.set.auto=t.dataset.n==='1';save();render();break;
+  case'vtest':{const el=$('#vinfo');if(el)el.textContent=vinfo();say('مرحبا، شكراً',false,true);break}
   case'reset':if(t.dataset.sure){S={cards:{},fav:{},log:{},sessions:[],set:S.set};save();render();toast('Progress reset')}else{t.dataset.sure=1;t.textContent='Tap again to confirm reset';t.classList.add('bad')}break;
   }
 });
