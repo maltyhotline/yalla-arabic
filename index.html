@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E7C86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yalla Arabic">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Yalla Arabic: Egyptian Arabic for Sharm el-Sheikh</title>
+<style>
+:root{--bg:#F7F1E5;--card:#fff;--ink:#1B2A33;--mute:#6A7780;--line:#E6DCC8;--teal:#0E7C86;--coral:#E4572E;--gold:#E9B44C;--ok:#2A9D6F;--bad:#C62F3E;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root{--bg:#10191E;--card:#1A272E;--ink:#EEF2F3;--mute:#9AABB3;--line:#2B3C45}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:calc(14px + var(--sat)) 16px calc(92px + var(--sab))}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:1.2rem 0 .5rem}
+.ar{font-family:"Geeza Pro","Noto Naskh Arabic","Segoe UI","Arial",sans-serif;direction:rtl;line-height:1.5}
+.mute{color:var(--mute)}.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.hero{background:linear-gradient(135deg,var(--teal),#0B5560);color:#fff;border:0;position:relative;overflow:hidden}
+.hero .ar{font-size:2rem}
+.hero:after{content:"";position:absolute;right:-30px;bottom:-40px;width:150px;height:150px;border-radius:50%;background:rgba(233,180,76,.35)}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:600;background:var(--teal);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.big{width:100%;padding:16px;font-size:1.05rem}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.coral{background:var(--coral)}.btn.gold{background:var(--gold);color:#2b2100}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.wrap{flex-wrap:wrap}
+.stats{display:flex;gap:8px;margin:10px 0}.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.3rem}
+.path{position:relative;margin:6px 0 0 18px;border-left:3px dashed var(--line);padding-left:22px}
+.node{position:relative;padding:8px 0}.node .dot{position:absolute;left:-44px;top:6px;width:42px;height:42px}
+.node .t{font-weight:600}.node.next .t:after{content:" • next up";color:var(--coral);font-weight:700;font-size:.8rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-top:5px solid var(--c)}
+.tile .e{font-size:1.8rem}.tile .n{font-weight:700;margin:4px 0 2px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--c,var(--teal))}
+.li{display:flex;gap:12px;align-items:center;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer}
+.li .ar{font-size:1.5rem;min-width:38%;text-align:right}.li .m{flex:1}.li .ph{font-size:.95rem}.li .en{font-size:.85rem;color:var(--mute)}
+.st{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.st.s1{background:var(--gold)}.st.s2{background:var(--ok)}
+.ph b{color:var(--coral);font-weight:800}
+.face{text-align:center;padding:8px 4px}
+.face .ar{font-size:3.2rem;margin:10px 0 2px}.face .ar.sm{font-size:2.4rem}.face .ar.xs{font-size:1.8rem}
+.face .ph{font-size:1.5rem;font-weight:600;margin:4px 0}.face .en{font-size:1.2rem;margin:6px 0}
+.face .note{font-size:.9rem;color:var(--mute);background:rgba(233,180,76,.15);border-radius:12px;padding:8px 10px;margin:10px 0;text-align:left}
+.chip{display:inline-block;color:#fff;border-radius:20px;padding:3px 10px;font-size:.78rem;font-weight:600}
+.aud{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.star{font-size:1.2rem;padding:10px 14px}.star.on{color:var(--gold);border-color:var(--gold)}
+.wave{display:inline-flex;gap:2px;height:14px;align-items:center}.wave i{width:3px;height:5px;background:#fff;border-radius:2px;display:block}
+.wave.on i{animation:w .6s infinite ease-in-out}.wave.on i:nth-child(2){animation-delay:.1s}.wave.on i:nth-child(3){animation-delay:.2s}.wave.on i:nth-child(4){animation-delay:.3s}.wave.on i:nth-child(5){animation-delay:.4s}
+@keyframes w{0%,100%{height:4px}50%{height:14px}}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:calc(12px + var(--sat)) 16px calc(20px + var(--sab))}
+#ov .in{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#ov[hidden]{display:none}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.top .bar{flex:1;margin:0;height:10px}.x{font-size:1.4rem;background:none;border:0;color:var(--mute);padding:4px 8px;cursor:pointer}
+.grow{flex:1}.badge{display:inline-block;background:var(--coral);color:#fff;border-radius:8px;padding:2px 8px;font-size:.75rem;font-weight:700;letter-spacing:.05em}
+.badge.t{background:var(--teal)}
+.prompt{font-size:1.7rem;font-weight:700;text-align:center;margin:30px 0 10px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.rate .btn{flex-direction:column;padding:10px 4px;font-size:.85rem}
+.opt{display:block;width:100%;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;font:inherit;color:inherit;cursor:pointer}
+.opt .ar{font-size:1.6rem}.opt.right{border-color:var(--ok);background:rgba(42,157,111,.15)}.opt.wrong{border-color:var(--bad);background:rgba(198,47,62,.12)}
+#tabs{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--sab));z-index:20}
+body.js #tabs{display:flex}
+#tabs button{flex:1;background:none;border:0;font:inherit;color:var(--mute);padding:6px 0;cursor:pointer;font-size:.72rem}
+#tabs button span{display:block;font-size:1.35rem}#tabs button.on{color:var(--teal);font-weight:700}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1B2A33;color:#fff;padding:10px 16px;border-radius:20px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:86%;text-align:center}
+#toast.on{opacity:1}
+input[type=search]{width:100%;font:inherit;padding:13px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}.chips button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}.chips button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:8px}.hist div{flex:1;background:var(--teal);border-radius:4px 4px 0 0;min-height:3px;opacity:.9}.hist div.z{background:var(--line)}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:inherit;cursor:pointer}.seg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}summary{font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}td.a{font-size:1.4rem;width:46px}
+.banner{background:rgba(228,87,46,.12);border:1px solid var(--coral);border-radius:12px;padding:10px 12px;font-size:.85rem;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="app"><div id="static"><div class="card hero"><div class="ar">يلا نتعلم</div><h1>Yalla Arabic: phrasebook</h1><div class="small" style="opacity:.9">Egyptian Arabic for Sharm el-Sheikh</div></div><div class="banner">You are seeing the simple offline phrasebook. Audio, flashcards, quizzes and progress need this file to run in a browser that allows scripts. Orange capitals show the stressed syllable.</div><details open><summary>👋 Greetings &amp; politeness</summary><div class="li" style="cursor:default"><div class="ar">مرحبا</div><div class="m"><div class="ph">mar-<b>HA</b>-ba</div><div class="en">Hello</div></div></div><div class="li" style="cursor:default"><div class="ar">أهلاً</div><div class="m"><div class="ph"><b>AH</b>-lan</div><div class="en">Hi / Welcome</div></div></div><div class="li" style="cursor:default"><div class="ar">أهلاً وسهلاً</div><div class="m"><div class="ph"><b>AH</b>-lan wa <b>SAH</b>-lan</div><div class="en">Welcome (you will hear this a lot)</div></div></div><div class="li" style="cursor:default"><div class="ar">السلام عليكم</div><div class="m"><div class="ph">es-sa-<b>LAAM</b> a-<b>LAY</b>-kum</div><div class="en">Peace be upon you (formal hello) · Reply: wa a-LAY-kum es-sa-LAAM</div></div></div><div class="li" style="cursor:default"><div class="ar">وعليكم السلام</div><div class="m"><div class="ph">wa a-<b>LAY</b>-kum es-sa-<b>LAAM</b></div><div class="en">And upon you peace (the reply)</div></div></div><div class="li" style="cursor:default"><div class="ar">صباح الخير</div><div class="m"><div class="ph">sa-<b>BAAH</b> el-<b>KHEER</b></div><div class="en">Good morning · Reply: sa-BAAH en-NOOR</div></div></div><div class="li" style="cursor:default"><div class="ar">صباح النور</div><div class="m"><div class="ph">sa-<b>BAAH</b> en-<b>NOOR</b></div><div class="en">Good morning (the reply) · Literally 'morning of light'</div></div></div><div class="li" style="cursor:default"><div class="ar">مساء الخير</div><div class="m"><div class="ph">ma-<b>SAA</b> el-<b>KHEER</b></div><div class="en">Good evening · Reply: ma-SAA en-NOOR</div></div></div><div class="li" style="cursor:default"><div class="ar">إزيك؟</div><div class="m"><div class="ph">iz-<b>ZAY</b>-yak</div><div class="en">How are you? (to a man) · To a woman: iz-ZAY-yik</div></div></div><div class="li" style="cursor:default"><div class="ar">كويس، الحمد لله</div><div class="m"><div class="ph">kway-<b>YIS,</b> el-ham-du-<b>LIL</b>-lah</div><div class="en">Good, thank God · The standard reply to 'how are you?'</div></div></div><div class="li" style="cursor:default"><div class="ar">وانت؟</div><div class="m"><div class="ph">wi-<b>EN</b>-ta</div><div class="en">And you? (to a man) · To a woman: wi-EN-ti</div></div></div><div class="li" style="cursor:default"><div class="ar">شكراً</div><div class="m"><div class="ph"><b>SHUK</b>-ran</div><div class="en">Thank you</div></div></div><div class="li" style="cursor:default"><div class="ar">شكراً جداً</div><div class="m"><div class="ph"><b>SHUK</b>-ran <b>GID</b>-dan</div><div class="en">Thank you very much</div></div></div><div class="li" style="cursor:default"><div class="ar">العفو</div><div class="m"><div class="ph">el-<b>AF</b>-w</div><div class="en">You're welcome</div></div></div><div class="li" style="cursor:default"><div class="ar">لو سمحت</div><div class="m"><div class="ph">law sa-<b>MAHT</b></div><div class="en">Please / Excuse me · Use it to get anyone's attention politely</div></div></div><div class="li" style="cursor:default"><div class="ar">آسف</div><div class="m"><div class="ph"><b>AA</b>-sif</div><div class="en">Sorry (man speaking) · A woman says: AA-sfa (آسفة)</div></div></div><div class="li" style="cursor:default"><div class="ar">اسمي ...</div><div class="m"><div class="ph">is-<b>MEE</b> ...</div><div class="en">My name is ... · Example: is-MEE TEEM</div></div></div><div class="li" style="cursor:default"><div class="ar">اسمك إيه؟</div><div class="m"><div class="ph"><b>ISM</b>-ak <b>AY</b></div><div class="en">What's your name? (to a man) · To a woman: ISM-ik AY</div></div></div><div class="li" style="cursor:default"><div class="ar">فرصة سعيدة</div><div class="m"><div class="ph"><b>FUR</b>-sa sa-<b>EE</b>-da</div><div class="en">Nice to meet you</div></div></div><div class="li" style="cursor:default"><div class="ar">مع السلامة</div><div class="m"><div class="ph">ma'a es-sa-<b>LAA</b>-ma</div><div class="en">Goodbye · Literally 'with safety'</div></div></div><div class="li" style="cursor:default"><div class="ar">تصبح على خير</div><div class="m"><div class="ph">tus-<b>BAH</b> 'ala <b>KHEER</b></div><div class="en">Good night · To a woman: tus-bi-HEE 'ala KHEER</div></div></div><div class="li" style="cursor:default"><div class="ar">نشوفك بعدين</div><div class="m"><div class="ph">ne-<b>SHOO</b>-fak <b>BA'</b>-deen</div><div class="en">See you later</div></div></div></details><details open><summary>✅ Essentials</summary><div class="li" style="cursor:default"><div class="ar">أيوه</div><div class="m"><div class="ph">ay-<b>WA</b></div><div class="en">Yes · Formal: na-AM (نعم)</div></div></div><div class="li" style="cursor:default"><div class="ar">لا</div><div class="m"><div class="ph"><b>LAA</b></div><div class="en">No</div></div></div><div class="li" style="cursor:default"><div class="ar">تمام</div><div class="m"><div class="ph">ta-<b>MAAM</b></div><div class="en">OK / Perfect / Fine</div></div></div><div class="li" style="cursor:default"><div class="ar">ماشي</div><div class="m"><div class="ph"><b>MAA</b>-shee</div><div class="en">OK, deal</div></div></div><div class="li" style="cursor:default"><div class="ar">يلا</div><div class="m"><div class="ph"><b>YAL</b>-la</div><div class="en">Come on / Let's go / Hurry up</div></div></div><div class="li" style="cursor:default"><div class="ar">ممكن ...؟</div><div class="m"><div class="ph"><b>MUM</b>-kin ...</div><div class="en">Can I have ...? / Is it possible ...? · Your most useful word. MUM-kin MAY-ya = can I have water?</div></div></div><div class="li" style="cursor:default"><div class="ar">مش فاهم</div><div class="m"><div class="ph">mish <b>FAA</b>-him</div><div class="en">I don't understand (man speaking) · A woman says: mish FAH-hma</div></div></div><div class="li" style="cursor:default"><div class="ar">بتتكلم إنجليزي؟</div><div class="m"><div class="ph">bi-ta-<b>KAL</b>-lim ing-li-<b>ZEE</b></div><div class="en">Do you speak English? (to a man) · To a woman: bi-ta-kal-LI-mi ing-li-ZEE</div></div></div><div class="li" style="cursor:default"><div class="ar">ممكن تعيد؟</div><div class="m"><div class="ph"><b>MUM</b>-kin ti-<b>'EED</b></div><div class="en">Can you repeat?</div></div></div><div class="li" style="cursor:default"><div class="ar">على مهلك</div><div class="m"><div class="ph">'ala <b>MAH</b>-lak</div><div class="en">Slowly / Take your time</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا من ويلز</div><div class="m"><div class="ph"><b>ANA</b> min <b>WAYLZ</b></div><div class="en">I'm from Wales · Say bri-TAAN-ya (بريطانيا) if they look puzzled</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا بتعلم عربي</div><div class="m"><div class="ph"><b>ANA</b> bat-<b>'AL</b>-lim 'ara-<b>BEE</b></div><div class="en">I'm learning Arabic · Locals love this and will help you</div></div></div><div class="li" style="cursor:default"><div class="ar">شوية</div><div class="m"><div class="ph"><b>SHWAY</b>-ya</div><div class="en">A little</div></div></div><div class="li" style="cursor:default"><div class="ar">كتير</div><div class="m"><div class="ph">ki-<b>TEER</b></div><div class="en">A lot / Many</div></div></div><div class="li" style="cursor:default"><div class="ar">إيه ده؟</div><div class="m"><div class="ph"><b>AY</b> da</div><div class="en">What is this?</div></div></div><div class="li" style="cursor:default"><div class="ar">إيه؟</div><div class="m"><div class="ph"><b>AY</b></div><div class="en">What?</div></div></div><div class="li" style="cursor:default"><div class="ar">مين؟</div><div class="m"><div class="ph"><b>MEEN</b></div><div class="en">Who?</div></div></div><div class="li" style="cursor:default"><div class="ar">إمتى؟</div><div class="m"><div class="ph">im-<b>TA</b></div><div class="en">When?</div></div></div><div class="li" style="cursor:default"><div class="ar">ليه؟</div><div class="m"><div class="ph"><b>LAY</b>-ya</div><div class="en">Why?</div></div></div><div class="li" style="cursor:default"><div class="ar">فين؟</div><div class="m"><div class="ph"><b>FEEN</b></div><div class="en">Where?</div></div></div></details><details open><summary>🍽️ Food &amp; ordering</summary><div class="li" style="cursor:default"><div class="ar">ميّة</div><div class="m"><div class="ph"><b>MAY</b>-ya</div><div class="en">Water</div></div></div><div class="li" style="cursor:default"><div class="ar">ممكن ميّة؟</div><div class="m"><div class="ph"><b>MUM</b>-kin <b>MAY</b>-ya</div><div class="en">Can I have water?</div></div></div><div class="li" style="cursor:default"><div class="ar">قهوة</div><div class="m"><div class="ph"><b>AH</b>-wa</div><div class="en">Coffee · Egyptians drop the q: ahwa. It also means a coffee house.</div></div></div><div class="li" style="cursor:default"><div class="ar">شاي</div><div class="m"><div class="ph"><b>SHAAY</b></div><div class="en">Tea · With mint: shaay bi-na'-NAA'</div></div></div><div class="li" style="cursor:default"><div class="ar">عصير</div><div class="m"><div class="ph">a-<b>SEER</b></div><div class="en">Juice</div></div></div><div class="li" style="cursor:default"><div class="ar">عصير مانجو</div><div class="m"><div class="ph">a-<b>SEER</b> <b>MAAN</b>-go</div><div class="en">Mango juice</div></div></div><div class="li" style="cursor:default"><div class="ar">عيش</div><div class="m"><div class="ph"><b>AYSH</b></div><div class="en">Bread · Literally also means 'life'</div></div></div><div class="li" style="cursor:default"><div class="ar">فراخ</div><div class="m"><div class="ph"><b>FI</b>-rakh</div><div class="en">Chicken</div></div></div><div class="li" style="cursor:default"><div class="ar">لحمة</div><div class="m"><div class="ph"><b>LAH</b>-ma</div><div class="en">Meat (beef)</div></div></div><div class="li" style="cursor:default"><div class="ar">سمك</div><div class="m"><div class="ph"><b>SA</b>-mak</div><div class="en">Fish</div></div></div><div class="li" style="cursor:default"><div class="ar">رز</div><div class="m"><div class="ph"><b>ROZZ</b></div><div class="en">Rice</div></div></div><div class="li" style="cursor:default"><div class="ar">سلطة</div><div class="m"><div class="ph"><b>SA</b>-la-ta</div><div class="en">Salad</div></div></div><div class="li" style="cursor:default"><div class="ar">كشري</div><div class="m"><div class="ph"><b>KOSH</b>-ree</div><div class="en">Koshari (rice, pasta, lentils: the national dish)</div></div></div><div class="li" style="cursor:default"><div class="ar">فول</div><div class="m"><div class="ph"><b>FOOL</b></div><div class="en">Ful (fava bean breakfast dish)</div></div></div><div class="li" style="cursor:default"><div class="ar">طعمية</div><div class="m"><div class="ph">ta-<b>'MAY</b>-ya</div><div class="en">Egyptian falafel</div></div></div><div class="li" style="cursor:default"><div class="ar">عايز ...</div><div class="m"><div class="ph"><b>AA</b>-yiz ...</div><div class="en">I want ... (man speaking) · A woman says: AY-za</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا جعان</div><div class="m"><div class="ph"><b>ANA</b> ga-<b>'AAN</b></div><div class="en">I'm hungry (man speaking) · A woman says: ga-'AA-na</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا عطشان</div><div class="m"><div class="ph"><b>ANA</b> 'at-<b>SHAAN</b></div><div class="en">I'm thirsty (man speaking) · A woman says: 'at-SHAA-na</div></div></div><div class="li" style="cursor:default"><div class="ar">المنيو لو سمحت</div><div class="m"><div class="ph">el-<b>MEN</b>-yoo law sa-<b>MAHT</b></div><div class="en">The menu, please</div></div></div><div class="li" style="cursor:default"><div class="ar">ترابيزة لاتنين</div><div class="m"><div class="ph">ta-ra-<b>BAY</b>-za lit-<b>NEEN</b></div><div class="en">A table for two</div></div></div><div class="li" style="cursor:default"><div class="ar">من غير ...</div><div class="m"><div class="ph">min <b>GHAYR</b> ...</div><div class="en">Without ... · min GHAYR TALG = without ice</div></div></div><div class="li" style="cursor:default"><div class="ar">مش حار</div><div class="m"><div class="ph">mish <b>HAAR</b></div><div class="en">Not spicy</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا نباتي</div><div class="m"><div class="ph"><b>ANA</b> na-<b>BAA</b>-tee</div><div class="en">I'm vegetarian (man speaking) · A woman says: na-baa-TAY-ya</div></div></div><div class="li" style="cursor:default"><div class="ar">عندي حساسية</div><div class="m"><div class="ph">'an-<b>DEE</b> ha-sa-<b>SAY</b>-ya</div><div class="en">I have an allergy · Always confirm ingredients</div></div></div><div class="li" style="cursor:default"><div class="ar">لذيذ</div><div class="m"><div class="ph">la-<b>ZEEZ</b></div><div class="en">Delicious</div></div></div><div class="li" style="cursor:default"><div class="ar">تحفة</div><div class="m"><div class="ph"><b>TUH</b>-fa</div><div class="en">Superb! · Literally 'a masterpiece'</div></div></div><div class="li" style="cursor:default"><div class="ar">شبعت</div><div class="m"><div class="ph"><b>SHI</b>-b'it</div><div class="en">I'm full</div></div></div><div class="li" style="cursor:default"><div class="ar">الحساب لو سمحت</div><div class="m"><div class="ph">el-hi-<b>SAAB</b> law sa-<b>MAHT</b></div><div class="en">The bill, please</div></div></div><div class="li" style="cursor:default"><div class="ar">بيرة</div><div class="m"><div class="ph"><b>BEE</b>-ra</div><div class="en">Beer</div></div></div></details><details open><summary>🧭 Directions &amp; transport</summary><div class="li" style="cursor:default"><div class="ar">فين ...؟</div><div class="m"><div class="ph"><b>FEEN</b> ...</div><div class="en">Where is ...?</div></div></div><div class="li" style="cursor:default"><div class="ar">فين الحمام؟</div><div class="m"><div class="ph"><b>FEEN</b> el-ham-<b>MAAM</b></div><div class="en">Where is the toilet?</div></div></div><div class="li" style="cursor:default"><div class="ar">يمين</div><div class="m"><div class="ph">ya-<b>MEEN</b></div><div class="en">Right</div></div></div><div class="li" style="cursor:default"><div class="ar">شمال</div><div class="m"><div class="ph">shi-<b>MAAL</b></div><div class="en">Left</div></div></div><div class="li" style="cursor:default"><div class="ar">على طول</div><div class="m"><div class="ph">'ala <b>TOOL</b></div><div class="en">Straight ahead</div></div></div><div class="li" style="cursor:default"><div class="ar">قريب</div><div class="m"><div class="ph">a-<b>REEB</b></div><div class="en">Near</div></div></div><div class="li" style="cursor:default"><div class="ar">بعيد</div><div class="m"><div class="ph">ba-<b>'EED</b></div><div class="en">Far</div></div></div><div class="li" style="cursor:default"><div class="ar">هنا</div><div class="m"><div class="ph"><b>HU</b>-na</div><div class="en">Here</div></div></div><div class="li" style="cursor:default"><div class="ar">هناك</div><div class="m"><div class="ph">hu-<b>NAAK</b></div><div class="en">There</div></div></div><div class="li" style="cursor:default"><div class="ar">تاكسي</div><div class="m"><div class="ph"><b>TAK</b>-see</div><div class="en">Taxi</div></div></div><div class="li" style="cursor:default"><div class="ar">بكام لـ ...؟</div><div class="m"><div class="ph">bi-<b>KAAM</b> li ...</div><div class="en">How much to ...? · Agree the price before you get in</div></div></div><div class="li" style="cursor:default"><div class="ar">شغّل العداد</div><div class="m"><div class="ph"><b>SHAG</b>-gal el-'ad-<b>DAAD</b></div><div class="en">Turn on the meter · Many taxis don't use one, so agree a price first</div></div></div><div class="li" style="cursor:default"><div class="ar">وقف هنا لو سمحت</div><div class="m"><div class="ph"><b>WAA</b>-'if <b>HU</b>-na law sa-<b>MAHT</b></div><div class="en">Stop here, please</div></div></div><div class="li" style="cursor:default"><div class="ar">شكراً، هنا كويس</div><div class="m"><div class="ph"><b>SHUK</b>-ran, <b>HU</b>-na kway-<b>YIS</b></div><div class="en">Thanks, here is fine</div></div></div><div class="li" style="cursor:default"><div class="ar">خليج نعمة</div><div class="m"><div class="ph">kha-<b>LEEG</b> <b>NA</b>-'ma</div><div class="en">Naama Bay</div></div></div><div class="li" style="cursor:default"><div class="ar">مطار شرم الشيخ</div><div class="m"><div class="ph">ma-<b>TAAR</b> <b>SHARM</b> esh-<b>SHAYKH</b></div><div class="en">Sharm el-Sheikh airport</div></div></div><div class="li" style="cursor:default"><div class="ar">الفندق</div><div class="m"><div class="ph">el-<b>FUN</b>-du'</div><div class="en">The hotel</div></div></div><div class="li" style="cursor:default"><div class="ar">عايز أروح ...</div><div class="m"><div class="ph"><b>AA</b>-yiz a-<b>ROOH</b> ...</div><div class="en">I want to go to ... · A woman says: AY-za a-ROOH</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا تايه</div><div class="m"><div class="ph"><b>ANA</b> <b>TAY</b>-ih</div><div class="en">I'm lost (man speaking) · A woman says: TAY-ha</div></div></div><div class="li" style="cursor:default"><div class="ar">البحر</div><div class="m"><div class="ph">el-<b>BAHR</b></div><div class="en">The sea / the beach</div></div></div><div class="li" style="cursor:default"><div class="ar">أتوبيس</div><div class="m"><div class="ph">o-to-<b>BEES</b></div><div class="en">Bus</div></div></div><div class="li" style="cursor:default"><div class="ar">ميكروباص</div><div class="m"><div class="ph">mee-kro-<b>BAAS</b></div><div class="en">Minibus (shared local transport)</div></div></div><div class="li" style="cursor:default"><div class="ar">كام دقيقة؟</div><div class="m"><div class="ph"><b>KAAM</b> da-<b>'EE</b>-'a</div><div class="en">How many minutes?</div></div></div></details><details open><summary>🛍️ Shopping, numbers &amp; money</summary><div class="li" style="cursor:default"><div class="ar">بكام ده؟</div><div class="m"><div class="ph">bi-<b>KAAM</b> da</div><div class="en">How much is this?</div></div></div><div class="li" style="cursor:default"><div class="ar">غالي أوي</div><div class="m"><div class="ph"><b>GHAA</b>-lee <b>AW</b>-wee</div><div class="en">Too expensive! · 'aw-wee' means very</div></div></div><div class="li" style="cursor:default"><div class="ar">ممكن أرخص؟</div><div class="m"><div class="ph"><b>MUM</b>-kin <b>AR</b>-khas</div><div class="en">Can it be cheaper?</div></div></div><div class="li" style="cursor:default"><div class="ar">آخر سعر؟</div><div class="m"><div class="ph"><b>AA</b>-khir <b>SI'R</b></div><div class="en">Last price?</div></div></div><div class="li" style="cursor:default"><div class="ar">لا شكراً</div><div class="m"><div class="ph">laa <b>SHUK</b>-ran</div><div class="en">No thank you · Firm, polite and repeatable</div></div></div><div class="li" style="cursor:default"><div class="ar">مش عايز شكراً</div><div class="m"><div class="ph">mish <b>AA</b>-yiz <b>SHUK</b>-ran</div><div class="en">I don't want it, thanks · A woman says: mish AY-za</div></div></div><div class="li" style="cursor:default"><div class="ar">هاخد ده</div><div class="m"><div class="ph">ha-<b>KHOD</b> da</div><div class="en">I'll take this</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا بس بتفرج</div><div class="m"><div class="ph"><b>ANA</b> bass bat-<b>FAR</b>-rag</div><div class="en">I'm just looking</div></div></div><div class="li" style="cursor:default"><div class="ar">بتقبل كارت؟</div><div class="m"><div class="ph">bit-<b>'AB</b>-bil <b>KAART</b></div><div class="en">Do you take cards?</div></div></div><div class="li" style="cursor:default"><div class="ar">جنيه</div><div class="m"><div class="ph">ge-<b>NAY</b></div><div class="en">Egyptian pound</div></div></div><div class="li" style="cursor:default"><div class="ar">واحد</div><div class="m"><div class="ph"><b>WAA</b>-hid</div><div class="en">1 (١) · Prices on signs often use Arabic digits</div></div></div><div class="li" style="cursor:default"><div class="ar">اتنين</div><div class="m"><div class="ph">it-<b>NEEN</b></div><div class="en">2 (٢)</div></div></div><div class="li" style="cursor:default"><div class="ar">تلاتة</div><div class="m"><div class="ph">ta-<b>LAA</b>-ta</div><div class="en">3 (٣)</div></div></div><div class="li" style="cursor:default"><div class="ar">أربعة</div><div class="m"><div class="ph">ar-<b>BA</b>-'a</div><div class="en">4 (٤)</div></div></div><div class="li" style="cursor:default"><div class="ar">خمسة</div><div class="m"><div class="ph"><b>KHAM</b>-sa</div><div class="en">5 (٥)</div></div></div><div class="li" style="cursor:default"><div class="ar">ستة</div><div class="m"><div class="ph"><b>SIT</b>-ta</div><div class="en">6 (٦)</div></div></div><div class="li" style="cursor:default"><div class="ar">سبعة</div><div class="m"><div class="ph"><b>SAB</b>-'a</div><div class="en">7 (٧)</div></div></div><div class="li" style="cursor:default"><div class="ar">تمانية</div><div class="m"><div class="ph">ta-<b>MAA</b>-nya</div><div class="en">8 (٨)</div></div></div><div class="li" style="cursor:default"><div class="ar">تسعة</div><div class="m"><div class="ph"><b>TIS</b>-'a</div><div class="en">9 (٩)</div></div></div><div class="li" style="cursor:default"><div class="ar">عشرة</div><div class="m"><div class="ph"><b>'A</b>-shra</div><div class="en">10 (١٠)</div></div></div><div class="li" style="cursor:default"><div class="ar">عشرين</div><div class="m"><div class="ph">'ash-<b>REEN</b></div><div class="en">20 (٢٠)</div></div></div><div class="li" style="cursor:default"><div class="ar">خمسين</div><div class="m"><div class="ph">kham-<b>SEEN</b></div><div class="en">50 (٥٠)</div></div></div><div class="li" style="cursor:default"><div class="ar">مية</div><div class="m"><div class="ph"><b>MEE</b>-ya</div><div class="en">100 (١٠٠)</div></div></div><div class="li" style="cursor:default"><div class="ar">ألف</div><div class="m"><div class="ph"><b>ALF</b></div><div class="en">1000 (١٠٠٠)</div></div></div><div class="li" style="cursor:default"><div class="ar">خمسين جنيه</div><div class="m"><div class="ph">kham-<b>SEEN</b> ge-<b>NAY</b></div><div class="en">50 pounds (٥٠)</div></div></div></details><details open><summary>🏨 Hotel &amp; resort</summary><div class="li" style="cursor:default"><div class="ar">أوضتي</div><div class="m"><div class="ph"><b>OO</b>-da-tee</div><div class="en">My room</div></div></div><div class="li" style="cursor:default"><div class="ar">رقم الأوضة</div><div class="m"><div class="ph"><b>RA'M</b> el-<b>OO</b>-da</div><div class="en">Room number</div></div></div><div class="li" style="cursor:default"><div class="ar">مفتاح</div><div class="m"><div class="ph">mif-<b>TAAH</b></div><div class="en">Key</div></div></div><div class="li" style="cursor:default"><div class="ar">ممكن مفتاح تاني؟</div><div class="m"><div class="ph"><b>MUM</b>-kin mif-<b>TAAH</b> <b>TAA</b>-nee</div><div class="en">Can I have another key?</div></div></div><div class="li" style="cursor:default"><div class="ar">ممكن فوطة؟</div><div class="m"><div class="ph"><b>MUM</b>-kin <b>FOO</b>-ta</div><div class="en">Can I have a towel?</div></div></div><div class="li" style="cursor:default"><div class="ar">حمام السباحة</div><div class="m"><div class="ph">ham-<b>MAAM</b> es-si-<b>BAA</b>-ha</div><div class="en">Swimming pool</div></div></div><div class="li" style="cursor:default"><div class="ar">الشاطئ</div><div class="m"><div class="ph">esh-<b>SHAA</b>-ti</div><div class="en">The beach</div></div></div><div class="li" style="cursor:default"><div class="ar">الاستقبال</div><div class="m"><div class="ph">el-is-ti'-<b>BAAL</b></div><div class="en">Reception</div></div></div><div class="li" style="cursor:default"><div class="ar">الفطار إمتى؟</div><div class="m"><div class="ph">el-fa-<b>TAAR</b> im-<b>TA</b></div><div class="en">When is breakfast?</div></div></div><div class="li" style="cursor:default"><div class="ar">التكييف مش شغال</div><div class="m"><div class="ph">et-tak-<b>YEEF</b> mish shaa-<b>GHAAL</b></div><div class="en">The air-con isn't working</div></div></div><div class="li" style="cursor:default"><div class="ar">مفيش ميّة سخنة</div><div class="m"><div class="ph">ma-<b>FEESH</b> <b>MAY</b>-ya <b>SUKH</b>-na</div><div class="en">There's no hot water</div></div></div><div class="li" style="cursor:default"><div class="ar">الواي فاي</div><div class="m"><div class="ph">el-<b>WAY</b>-fay</div><div class="en">Wi-Fi</div></div></div><div class="li" style="cursor:default"><div class="ar">الباسورد إيه؟</div><div class="m"><div class="ph">el-<b>BAAS</b>-word <b>AY</b></div><div class="en">What's the password?</div></div></div><div class="li" style="cursor:default"><div class="ar">بقشيش</div><div class="m"><div class="ph">ba'-<b>SHEESH</b></div><div class="en">Tip · Tipping staff is normal and appreciated</div></div></div><div class="li" style="cursor:default"><div class="ar">ده بقشيش ليك</div><div class="m"><div class="ph">da ba'-<b>SHEESH</b> <b>LEEK</b></div><div class="en">This is a tip for you</div></div></div></details><details open><summary>🆘 Help &amp; emergencies</summary><div class="li" style="cursor:default"><div class="ar">النجدة!</div><div class="m"><div class="ph">en-<b>NAG</b>-da</div><div class="en">Help! (emergency)</div></div></div><div class="li" style="cursor:default"><div class="ar">ساعدني</div><div class="m"><div class="ph"><b>SAA</b>-'id-nee</div><div class="en">Help me</div></div></div><div class="li" style="cursor:default"><div class="ar">محتاج مساعدة</div><div class="m"><div class="ph">mih-<b>TAAG</b> mu-<b>SAA</b>-'da</div><div class="en">I need help (man speaking) · A woman says: mih-TAA-ga</div></div></div><div class="li" style="cursor:default"><div class="ar">محتاج دكتور</div><div class="m"><div class="ph">mih-<b>TAAG</b> dok-<b>TOOR</b></div><div class="en">I need a doctor (man speaking) · A woman says: mih-TAA-ga</div></div></div><div class="li" style="cursor:default"><div class="ar">إسعاف</div><div class="m"><div class="ph">is-<b>'AAF</b></div><div class="en">Ambulance</div></div></div><div class="li" style="cursor:default"><div class="ar">مستشفى</div><div class="m"><div class="ph">mus-tash-<b>FAA</b></div><div class="en">Hospital</div></div></div><div class="li" style="cursor:default"><div class="ar">صيدلية</div><div class="m"><div class="ph">say-da-<b>LAY</b>-ya</div><div class="en">Pharmacy</div></div></div><div class="li" style="cursor:default"><div class="ar">شرطة</div><div class="m"><div class="ph"><b>SHUR</b>-ta</div><div class="en">Police</div></div></div><div class="li" style="cursor:default"><div class="ar">ضاع جواز سفري</div><div class="m"><div class="ph"><b>DAA</b>-' ga-<b>WAAZ</b> sa-fa-<b>REE</b></div><div class="en">I lost my passport</div></div></div><div class="li" style="cursor:default"><div class="ar">ضاعت شنطتي</div><div class="m"><div class="ph"><b>DAA</b>-'it <b>SHAN</b>-ta-tee</div><div class="en">I lost my bag</div></div></div><div class="li" style="cursor:default"><div class="ar">بيوجعني بطني</div><div class="m"><div class="ph">bi-yoo-<b>GA'</b>-nee <b>BAT</b>-nee</div><div class="en">My stomach hurts</div></div></div><div class="li" style="cursor:default"><div class="ar">عندي صداع</div><div class="m"><div class="ph">'an-<b>DEE</b> su-<b>DAA'</b></div><div class="en">I have a headache</div></div></div><div class="li" style="cursor:default"><div class="ar">مش حاسس كويس</div><div class="m"><div class="ph">mish <b>HAA</b>-iss kway-<b>YIS</b></div><div class="en">I don't feel well (man speaking) · A woman says: mish HAA-sa</div></div></div><div class="li" style="cursor:default"><div class="ar">اتصل بالفندق</div><div class="m"><div class="ph">it-<b>TA</b>-sil bil-<b>FUN</b>-du'</div><div class="en">Call the hotel</div></div></div><div class="li" style="cursor:default"><div class="ar">سيبني في حالي</div><div class="m"><div class="ph"><b>SEE</b>-bnee fee <b>HAA</b>-lee</div><div class="en">Leave me alone · Firm. Use it if someone keeps following you.</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا سايح</div><div class="m"><div class="ph"><b>ANA</b> <b>SAA</b>-yih</div><div class="en">I'm a tourist (man speaking) · A woman says: SAA-yha</div></div></div></details><details open><summary>😄 Slang, jokes &amp; fun</summary><div class="li" style="cursor:default"><div class="ar">يا باشا</div><div class="m"><div class="ph">ya <b>BAA</b>-sha</div><div class="en">Boss / Sir (friendly) · Egyptians call almost everyone 'pasha'</div></div></div><div class="li" style="cursor:default"><div class="ar">يا ريس</div><div class="m"><div class="ph">ya <b>RAY</b>-ees</div><div class="en">Chief / Boss</div></div></div><div class="li" style="cursor:default"><div class="ar">حبيبي</div><div class="m"><div class="ph">ha-<b>BEE</b>-bee</div><div class="en">My dear (to a man) · To a woman: ha-bee-BEE-tee</div></div></div><div class="li" style="cursor:default"><div class="ar">معلش</div><div class="m"><div class="ph">ma-<b>'LESH</b></div><div class="en">Never mind / Sorry / It happens · The most Egyptian word there is</div></div></div><div class="li" style="cursor:default"><div class="ar">خلاص</div><div class="m"><div class="ph">kha-<b>LAAS</b></div><div class="en">Done / Enough / That's it</div></div></div><div class="li" style="cursor:default"><div class="ar">إن شاء الله</div><div class="m"><div class="ph">in-shaa-<b>ALLAH</b></div><div class="en">God willing · Used for any future plan</div></div></div><div class="li" style="cursor:default"><div class="ar">ولا يهمك</div><div class="m"><div class="ph">wa-laa yi-<b>HIM</b>-mak</div><div class="en">Don't worry about it</div></div></div><div class="li" style="cursor:default"><div class="ar">مفيش مشكلة</div><div class="m"><div class="ph">ma-<b>FEESH</b> mush-<b>KI</b>-la</div><div class="en">No problem</div></div></div><div class="li" style="cursor:default"><div class="ar">كله تمام</div><div class="m"><div class="ph"><b>KOL</b>-lo ta-<b>MAAM</b></div><div class="en">All good</div></div></div><div class="li" style="cursor:default"><div class="ar">دم خفيف</div><div class="m"><div class="ph"><b>DAM</b> kha-<b>FEEF</b></div><div class="en">Funny and likeable · Literally 'light blood'. A great compliment.</div></div></div><div class="li" style="cursor:default"><div class="ar">ده أغلى من الدهب</div><div class="m"><div class="ph">da <b>AGH</b>-la min ed-da-<b>HAB</b></div><div class="en">That's more expensive than gold! · A haggling joke</div></div></div><div class="li" style="cursor:default"><div class="ar">أنا مش سايح، أنا مصري</div><div class="m"><div class="ph"><b>ANA</b> mish <b>SAA</b>-yih, <b>ANA</b> <b>MAS</b>-ree</div><div class="en">I'm not a tourist, I'm Egyptian! · A joke. Say it with a straight face.</div></div></div><div class="li" style="cursor:default"><div class="ar">الكشري هو الحياة</div><div class="m"><div class="ph">el-<b>KOSH</b>-ree <b>HOW</b>-wa el-ha-<b>YAAH</b></div><div class="en">Koshari is life</div></div></div><div class="li" style="cursor:default"><div class="ar">على راسي</div><div class="m"><div class="ph">'ala <b>RAA</b>-see</div><div class="en">With pleasure · Literally 'on my head'</div></div></div><div class="li" style="cursor:default"><div class="ar">تسلم إيدك</div><div class="m"><div class="ph">tis-<b>LAM</b> ee-<b>DAK</b></div><div class="en">Bless your hands · Compliment for the cook after a great meal</div></div></div><div class="li" style="cursor:default"><div class="ar">بالهنا والشفا</div><div class="m"><div class="ph">bil-<b>HA</b>-na wish-<b>SHI</b>-fa</div><div class="en">Bon appetit · Literally 'with joy and health'</div></div></div><div class="li" style="cursor:default"><div class="ar">كل سنة وانت طيب</div><div class="m"><div class="ph">kol <b>SA</b>-na wi-<b>EN</b>-ta <b>TAY</b>-yib</div><div class="en">Happy holiday / Many happy returns</div></div></div><div class="li" style="cursor:default"><div class="ar">يا سلام!</div><div class="m"><div class="ph">ya sa-<b>LAAM</b></div><div class="en">Wow! Amazing!</div></div></div><div class="li" style="cursor:default"><div class="ar">جامد</div><div class="m"><div class="ph"><b>GAA</b>-mid</div><div class="en">Cool / Awesome · Literally 'solid'</div></div></div><div class="li" style="cursor:default"><div class="ar">عسل</div><div class="m"><div class="ph">a-<b>SAL</b></div><div class="en">Sweet / Lovely · Literally 'honey'</div></div></div></details></div></div>
+<div id="ov" hidden></div>
+<div id="toast"></div>
+<nav id="tabs">
+<button data-act="tab" data-t="today"><span>🏠</span>Today</button>
+<button data-act="tab" data-t="topics"><span>📚</span>Topics</button>
+<button data-act="tab" data-t="quick"><span>🔎</span>Phrasebook</button>
+<button data-act="tab" data-t="prog"><span>📈</span>Progress</button>
+</nav>
+<script>
+'use strict';
+document.body.classList.add('js');
+/* ---------- DATA: Egyptian Arabic. [Arabic, phonetics (CAPS = stressed syllable), English, note] ---------- */
+const CATS=[
+{id:'greet',name:'Greetings & politeness',emoji:'👋',color:'#E4572E',blurb:'Hello, thanks, sorry, goodbye'},
+{id:'ess',name:'Essentials',emoji:'✅',color:'#0E7C86',blurb:'Yes, no, "I don\'t understand", question words'},
+{id:'food',name:'Food & ordering',emoji:'🍽️',color:'#D98E04',blurb:'Menus, drinks, dishes, the bill'},
+{id:'go',name:'Directions & transport',emoji:'🧭',color:'#3B6FD4',blurb:'Taxis, left/right, where is...'},
+{id:'shop',name:'Shopping, numbers & money',emoji:'🛍️',color:'#9B4DCA',blurb:'Haggling, prices, numbers to 1000'},
+{id:'hotel',name:'Hotel & resort',emoji:'🏨',color:'#2A9D6F',blurb:'Room, pool, breakfast, tips'},
+{id:'help',name:'Help & emergencies',emoji:'🆘',color:'#C62F3E',blurb:'Doctor, police, lost items'},
+{id:'fun',name:'Slang, jokes & fun',emoji:'😄',color:'#E0549B',blurb:'Sound like a local'}];
+const DATA={
+greet:[
+["مرحبا","mar-HA-ba","Hello"],
+["أهلاً","AH-lan","Hi / Welcome"],
+["أهلاً وسهلاً","AH-lan wa SAH-lan","Welcome (you will hear this a lot)"],
+["السلام عليكم","es-sa-LAAM a-LAY-kum","Peace be upon you (formal hello)","Reply: wa a-LAY-kum es-sa-LAAM"],
+["وعليكم السلام","wa a-LAY-kum es-sa-LAAM","And upon you peace (the reply)"],
+["صباح الخير","sa-BAAH el-KHEER","Good morning","Reply: sa-BAAH en-NOOR"],
+["صباح النور","sa-BAAH en-NOOR","Good morning (the reply)","Literally 'morning of light'"],
+["مساء الخير","ma-SAA el-KHEER","Good evening","Reply: ma-SAA en-NOOR"],
+["إزيك؟","iz-ZAY-yak","How are you? (to a man)","To a woman: iz-ZAY-yik"],
+["كويس، الحمد لله","kway-YIS, el-ham-du-LIL-lah","Good, thank God","The standard reply to 'how are you?'"],
+["وانت؟","wi-EN-ta","And you? (to a man)","To a woman: wi-EN-ti"],
+["شكراً","SHUK-ran","Thank you"],
+["شكراً جداً","SHUK-ran GID-dan","Thank you very much"],
+["العفو","el-AF-w","You're welcome"],
+["لو سمحت","law sa-MAHT","Please / Excuse me","Use it to get anyone's attention politely"],
+["آسف","AA-sif","Sorry (man speaking)","A woman says: AA-sfa (آسفة)"],
+["اسمي ...","is-MEE ...","My name is ...","Example: is-MEE TEEM"],
+["اسمك إيه؟","ISM-ak AY","What's your name? (to a man)","To a woman: ISM-ik AY"],
+["فرصة سعيدة","FUR-sa sa-EE-da","Nice to meet you"],
+["مع السلامة","ma'a es-sa-LAA-ma","Goodbye","Literally 'with safety'"],
+["تصبح على خير","tus-BAH 'ala KHEER","Good night","To a woman: tus-bi-HEE 'ala KHEER"],
+["نشوفك بعدين","ne-SHOO-fak BA'-deen","See you later"]],
+ess:[
+["أيوه","ay-WA","Yes","Formal: na-AM (نعم)"],
+["لا","LAA","No"],
+["تمام","ta-MAAM","OK / Perfect / Fine"],
+["ماشي","MAA-shee","OK, deal"],
+["يلا","YAL-la","Come on / Let's go / Hurry up"],
+["ممكن ...؟","MUM-kin ...","Can I have ...? / Is it possible ...?","Your most useful word. MUM-kin MAY-ya = can I have water?"],
+["مش فاهم","mish FAA-him","I don't understand (man speaking)","A woman says: mish FAH-hma"],
+["بتتكلم إنجليزي؟","bi-ta-KAL-lim ing-li-ZEE","Do you speak English? (to a man)","To a woman: bi-ta-kal-LI-mi ing-li-ZEE"],
+["ممكن تعيد؟","MUM-kin ti-'EED","Can you repeat?"],
+["على مهلك","'ala MAH-lak","Slowly / Take your time"],
+["أنا من ويلز","ANA min WAYLZ","I'm from Wales","Say bri-TAAN-ya (بريطانيا) if they look puzzled"],
+["أنا بتعلم عربي","ANA bat-'AL-lim 'ara-BEE","I'm learning Arabic","Locals love this and will help you"],
+["شوية","SHWAY-ya","A little"],
+["كتير","ki-TEER","A lot / Many"],
+["إيه ده؟","AY da","What is this?"],
+["إيه؟","AY","What?"],
+["مين؟","MEEN","Who?"],
+["إمتى؟","im-TA","When?"],
+["ليه؟","LAY-ya","Why?"],
+["فين؟","FEEN","Where?"]],
+food:[
+["ميّة","MAY-ya","Water"],
+["ممكن ميّة؟","MUM-kin MAY-ya","Can I have water?"],
+["قهوة","AH-wa","Coffee","Egyptians drop the q: ahwa. It also means a coffee house."],
+["شاي","SHAAY","Tea","With mint: shaay bi-na'-NAA'"],
+["عصير","a-SEER","Juice"],
+["عصير مانجو","a-SEER MAAN-go","Mango juice"],
+["عيش","AYSH","Bread","Literally also means 'life'"],
+["فراخ","FI-rakh","Chicken"],
+["لحمة","LAH-ma","Meat (beef)"],
+["سمك","SA-mak","Fish"],
+["رز","ROZZ","Rice"],
+["سلطة","SA-la-ta","Salad"],
+["كشري","KOSH-ree","Koshari (rice, pasta, lentils: the national dish)"],
+["فول","FOOL","Ful (fava bean breakfast dish)"],
+["طعمية","ta-'MAY-ya","Egyptian falafel"],
+["عايز ...","AA-yiz ...","I want ... (man speaking)","A woman says: AY-za"],
+["أنا جعان","ANA ga-'AAN","I'm hungry (man speaking)","A woman says: ga-'AA-na"],
+["أنا عطشان","ANA 'at-SHAAN","I'm thirsty (man speaking)","A woman says: 'at-SHAA-na"],
+["المنيو لو سمحت","el-MEN-yoo law sa-MAHT","The menu, please"],
+["ترابيزة لاتنين","ta-ra-BAY-za lit-NEEN","A table for two"],
+["من غير ...","min GHAYR ...","Without ...","min GHAYR TALG = without ice"],
+["مش حار","mish HAAR","Not spicy"],
+["أنا نباتي","ANA na-BAA-tee","I'm vegetarian (man speaking)","A woman says: na-baa-TAY-ya"],
+["عندي حساسية","'an-DEE ha-sa-SAY-ya","I have an allergy","Always confirm ingredients"],
+["لذيذ","la-ZEEZ","Delicious"],
+["تحفة","TUH-fa","Superb!","Literally 'a masterpiece'"],
+["شبعت","SHI-b'it","I'm full"],
+["الحساب لو سمحت","el-hi-SAAB law sa-MAHT","The bill, please"],
+["بيرة","BEE-ra","Beer"]],
+go:[
+["فين ...؟","FEEN ...","Where is ...?"],
+["فين الحمام؟","FEEN el-ham-MAAM","Where is the toilet?"],
+["يمين","ya-MEEN","Right"],
+["شمال","shi-MAAL","Left"],
+["على طول","'ala TOOL","Straight ahead"],
+["قريب","a-REEB","Near"],
+["بعيد","ba-'EED","Far"],
+["هنا","HU-na","Here"],
+["هناك","hu-NAAK","There"],
+["تاكسي","TAK-see","Taxi"],
+["بكام لـ ...؟","bi-KAAM li ...","How much to ...?","Agree the price before you get in"],
+["شغّل العداد","SHAG-gal el-'ad-DAAD","Turn on the meter","Many taxis don't use one, so agree a price first"],
+["وقف هنا لو سمحت","WAA-'if HU-na law sa-MAHT","Stop here, please"],
+["شكراً، هنا كويس","SHUK-ran, HU-na kway-YIS","Thanks, here is fine"],
+["خليج نعمة","kha-LEEG NA-'ma","Naama Bay"],
+["مطار شرم الشيخ","ma-TAAR SHARM esh-SHAYKH","Sharm el-Sheikh airport"],
+["الفندق","el-FUN-du'","The hotel"],
+["عايز أروح ...","AA-yiz a-ROOH ...","I want to go to ...","A woman says: AY-za a-ROOH"],
+["أنا تايه","ANA TAY-ih","I'm lost (man speaking)","A woman says: TAY-ha"],
+["البحر","el-BAHR","The sea / the beach"],
+["أتوبيس","o-to-BEES","Bus"],
+["ميكروباص","mee-kro-BAAS","Minibus (shared local transport)"],
+["كام دقيقة؟","KAAM da-'EE-'a","How many minutes?"]],
+shop:[
+["بكام ده؟","bi-KAAM da","How much is this?"],
+["غالي أوي","GHAA-lee AW-wee","Too expensive!","'aw-wee' means very"],
+["ممكن أرخص؟","MUM-kin AR-khas","Can it be cheaper?"],
+["آخر سعر؟","AA-khir SI'R","Last price?"],
+["لا شكراً","laa SHUK-ran","No thank you","Firm, polite and repeatable"],
+["مش عايز شكراً","mish AA-yiz SHUK-ran","I don't want it, thanks","A woman says: mish AY-za"],
+["هاخد ده","ha-KHOD da","I'll take this"],
+["أنا بس بتفرج","ANA bass bat-FAR-rag","I'm just looking"],
+["بتقبل كارت؟","bit-'AB-bil KAART","Do you take cards?"],
+["جنيه","ge-NAY","Egyptian pound"],
+["واحد","WAA-hid","1 (١)","Prices on signs often use Arabic digits"],
+["اتنين","it-NEEN","2 (٢)"],
+["تلاتة","ta-LAA-ta","3 (٣)"],
+["أربعة","ar-BA-'a","4 (٤)"],
+["خمسة","KHAM-sa","5 (٥)"],
+["ستة","SIT-ta","6 (٦)"],
+["سبعة","SAB-'a","7 (٧)"],
+["تمانية","ta-MAA-nya","8 (٨)"],
+["تسعة","TIS-'a","9 (٩)"],
+["عشرة","'A-shra","10 (١٠)"],
+["عشرين","'ash-REEN","20 (٢٠)"],
+["خمسين","kham-SEEN","50 (٥٠)"],
+["مية","MEE-ya","100 (١٠٠)"],
+["ألف","ALF","1000 (١٠٠٠)"],
+["خمسين جنيه","kham-SEEN ge-NAY","50 pounds (٥٠)"]],
+hotel:[
+["أوضتي","OO-da-tee","My room"],
+["رقم الأوضة","RA'M el-OO-da","Room number"],
+["مفتاح","mif-TAAH","Key"],
+["ممكن مفتاح تاني؟","MUM-kin mif-TAAH TAA-nee","Can I have another key?"],
+["ممكن فوطة؟","MUM-kin FOO-ta","Can I have a towel?"],
+["حمام السباحة","ham-MAAM es-si-BAA-ha","Swimming pool"],
+["الشاطئ","esh-SHAA-ti","The beach"],
+["الاستقبال","el-is-ti'-BAAL","Reception"],
+["الفطار إمتى؟","el-fa-TAAR im-TA","When is breakfast?"],
+["التكييف مش شغال","et-tak-YEEF mish shaa-GHAAL","The air-con isn't working"],
+["مفيش ميّة سخنة","ma-FEESH MAY-ya SUKH-na","There's no hot water"],
+["الواي فاي","el-WAY-fay","Wi-Fi"],
+["الباسورد إيه؟","el-BAAS-word AY","What's the password?"],
+["بقشيش","ba'-SHEESH","Tip","Tipping staff is normal and appreciated"],
+["ده بقشيش ليك","da ba'-SHEESH LEEK","This is a tip for you"]],
+help:[
+["النجدة!","en-NAG-da","Help! (emergency)"],
+["ساعدني","SAA-'id-nee","Help me"],
+["محتاج مساعدة","mih-TAAG mu-SAA-'da","I need help (man speaking)","A woman says: mih-TAA-ga"],
+["محتاج دكتور","mih-TAAG dok-TOOR","I need a doctor (man speaking)","A woman says: mih-TAA-ga"],
+["إسعاف","is-'AAF","Ambulance"],
+["مستشفى","mus-tash-FAA","Hospital"],
+["صيدلية","say-da-LAY-ya","Pharmacy"],
+["شرطة","SHUR-ta","Police"],
+["ضاع جواز سفري","DAA-' ga-WAAZ sa-fa-REE","I lost my passport"],
+["ضاعت شنطتي","DAA-'it SHAN-ta-tee","I lost my bag"],
+["بيوجعني بطني","bi-yoo-GA'-nee BAT-nee","My stomach hurts"],
+["عندي صداع","'an-DEE su-DAA'","I have a headache"],
+["مش حاسس كويس","mish HAA-iss kway-YIS","I don't feel well (man speaking)","A woman says: mish HAA-sa"],
+["اتصل بالفندق","it-TA-sil bil-FUN-du'","Call the hotel"],
+["سيبني في حالي","SEE-bnee fee HAA-lee","Leave me alone","Firm. Use it if someone keeps following you."],
+["أنا سايح","ANA SAA-yih","I'm a tourist (man speaking)","A woman says: SAA-yha"]],
+fun:[
+["يا باشا","ya BAA-sha","Boss / Sir (friendly)","Egyptians call almost everyone 'pasha'"],
+["يا ريس","ya RAY-ees","Chief / Boss"],
+["حبيبي","ha-BEE-bee","My dear (to a man)","To a woman: ha-bee-BEE-tee"],
+["معلش","ma-'LESH","Never mind / Sorry / It happens","The most Egyptian word there is"],
+["خلاص","kha-LAAS","Done / Enough / That's it"],
+["إن شاء الله","in-shaa-ALLAH","God willing","Used for any future plan"],
+["ولا يهمك","wa-laa yi-HIM-mak","Don't worry about it"],
+["مفيش مشكلة","ma-FEESH mush-KI-la","No problem"],
+["كله تمام","KOL-lo ta-MAAM","All good"],
+["دم خفيف","DAM kha-FEEF","Funny and likeable","Literally 'light blood'. A great compliment."],
+["ده أغلى من الدهب","da AGH-la min ed-da-HAB","That's more expensive than gold!","A haggling joke"],
+["أنا مش سايح، أنا مصري","ANA mish SAA-yih, ANA MAS-ree","I'm not a tourist, I'm Egyptian!","A joke. Say it with a straight face."],
+["الكشري هو الحياة","el-KOSH-ree HOW-wa el-ha-YAAH","Koshari is life"],
+["على راسي","'ala RAA-see","With pleasure","Literally 'on my head'"],
+["تسلم إيدك","tis-LAM ee-DAK","Bless your hands","Compliment for the cook after a great meal"],
+["بالهنا والشفا","bil-HA-na wish-SHI-fa","Bon appetit","Literally 'with joy and health'"],
+["كل سنة وانت طيب","kol SA-na wi-EN-ta TAY-yib","Happy holiday / Many happy returns"],
+["يا سلام!","ya sa-LAAM","Wow! Amazing!"],
+["جامد","GAA-mid","Cool / Awesome","Literally 'solid'"],
+["عسل","a-SAL","Sweet / Lovely","Literally 'honey'"]]
+};
+const CARDS=[];CATS.forEach(c=>DATA[c.id].forEach((r,i)=>CARDS.push({id:c.id+(i+1),cat:c.id,ar:r[0],ph:r[1],en:r[2],note:r[3]||''})));
+const BY={};CARDS.forEach(c=>BY[c.id]=c);
+const CAT={};CATS.forEach(c=>CAT[c.id]=c);
+
+/* ---------- state ---------- */
+const KEY='yallaArabicSharm1';
+let canSave=true;
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false}d=d||{};d.cards=d.cards||{};d.fav=d.fav||{};d.log=d.log||{};d.sessions=d.sessions||[];d.set=Object.assign({n:8,auto:true,rate:0.8},d.set||{});return d}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){canSave=false}}
+function today(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)}
+function dkey(n){return new Date(n*864e5).toISOString().slice(0,10)}
+const IV=[0,1,2,4,7,14];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+function phr(p){return esc(p).split(/(\s+|-)/).map(t=>/[A-Z]/.test(t)&&t===t.toUpperCase()?'<b>'+t+'</b>':t).join('')}
+const sz=s=>s.length>24?'xs':s.length>13?'sm':'';
+
+/* ---------- audio (device speech synthesis) ---------- */
+let voices=[];
+function lv(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+if('speechSynthesis' in window){lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}}
+function arVoice(){return voices.find(v=>/^ar[-_]eg/i.test(v.lang))||voices.find(v=>/^ar/i.test(v.lang))||null}
+function wave(on){document.querySelectorAll('.wave').forEach(w=>w.classList.toggle('on',!!on))}
+function say(txt,slow){
+  if(!('speechSynthesis' in window)){toast('Speech is not available here');return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,''));const v=arVoice();
+    if(v){u.voice=v;u.lang=v.lang}else{u.lang='ar-EG'}
+    u.rate=slow?0.5:S.set.rate;u.onstart=()=>wave(1);u.onend=u.onerror=()=>wave(0);speechSynthesis.speak(u);
+    if(voices.length&&!v)toast('No Arabic voice installed on this device')}catch(e){}
+}
+function playId(id,slow){const c=BY[id];if(c)say(c.ar,slow)}
+
+/* ---------- progress maths ---------- */
+function prog(catId){const cs=CARDS.filter(c=>c.cat===catId);let sum=0,seen=0,mast=0;cs.forEach(c=>{const s=S.cards[c.id];if(s){seen++;if(s.b>=3)mast++;sum+=0.15+0.85*Math.min(s.b,3)/3}});return{total:cs.length,seen,mast,pct:cs.length?sum/cs.length:0}}
+function overall(){let sum=0,seen=0,mast=0;CARDS.forEach(c=>{const s=S.cards[c.id];if(s){seen++;if(s.b>=3)mast++;sum+=0.15+0.85*Math.min(s.b,3)/3}});return{total:CARDS.length,seen,mast,pct:sum/CARDS.length}}
+function streak(){let n=today(),k=0;if(!S.log[dkey(n)])n--;while(S.log[dkey(n)]){k++;n--}return k}
+function logAct(k=1){const d=dkey(today());S.log[d]=(S.log[d]||0)+k}
+function dueCount(){const t=today();return CARDS.filter(c=>S.cards[c.id]&&S.cards[c.id].d<=t).length}
+function nextCat(){return CATS.find(c=>{const p=prog(c.id);return p.seen<p.total})}
+function rate(id,r){const t=today();const c=S.cards[id]||(S.cards[id]={b:0,d:t,s:0});c.s++;
+  if(r==='again'){c.b=0;c.d=t}else if(r==='hard'){c.b=Math.max(1,c.b);c.d=t+1}else if(r==='good'){c.b=Math.min(5,c.b+1);c.d=t+IV[c.b]}else{c.b=Math.min(5,c.b+2);c.d=t+IV[c.b]}
+  logAct();save()}
+function ring(p,size,color,inner){const r=size/2-5,C=2*Math.PI*r;return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*Math.min(p,1)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size>60?20:13}" font-weight="700" fill="var(--ink)">${inner}</text></svg>`}
+
+/* ---------- views ---------- */
+const V={tab:'today',cat:null,q:'',chip:'all'};
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===(V.tab==='cat'?'topics':V.tab)));
+  const f={today:vToday,topics:vTopics,cat:vCat,quick:vQuick,prog:vProg}[V.tab];$('#app').innerHTML=f();if(V.tab==='quick')quickRes()}
+function go(t,cat){V.tab=t;if(cat!==undefined)V.cat=cat;render();window.scrollTo(0,0)}
+function banner(){return canSave?'':'<div class="banner">Progress cannot be saved in this view, so it resets when you close the page. Open the app in a normal browser tab or add it to your home screen to keep it.</div>'}
+function vToday(){
+  const o=overall(),nc=nextCat(),due=dueCount(),days=Math.max(0,Math.ceil((new Date(2027,4,1)-new Date())/864e5)),td=S.log[dkey(today())]||0;
+  let path=CATS.map(c=>{const p=prog(c.id);return `<div class="node ${nc&&nc.id===c.id?'next':''}"><div class="dot">${ring(p.pct,42,c.color,c.emoji)}</div><div class="t">${c.name}</div><div class="small mute">${p.seen}/${p.total} met, ${p.mast} solid</div></div>`}).join('');
+  return `${banner()}<div class="card hero"><div class="small" style="opacity:.85">Egyptian Arabic · Sharm el-Sheikh</div><div class="ar">يلا نتعلم</div><h1>Yalla! Let's learn</h1><div class="small" style="opacity:.9">${days} days until May 2027</div></div>
+  <div class="stats"><div class="stat"><b>🔥 ${streak()}</b><span class="small mute">day streak</span></div><div class="stat"><b>${o.seen}/${o.total}</b><span class="small mute">words met</span></div><div class="stat"><b>${td}</b><span class="small mute">cards today</span></div></div>
+  <button class="btn big" data-act="session">▶ Start today's session <span class="small" style="opacity:.8">${due?due+' to review · ':''}${S.set.n} new</span></button>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="quiz">🎧 Quick quiz</button><button class="btn ghost" data-act="tab" data-t="quick">🔎 Phrasebook</button></div>
+  <h2>Your learning path</h2><div class="path">${path}</div>`}
+function vTopics(){
+  return `<h1>Topics</h1><div class="mute small">Learn one topic at a time or jump straight in.</div><div class="grid" style="margin-top:12px">`+CATS.map(c=>{const p=prog(c.id);return `<button class="tile" style="--c:${c.color}" data-act="cat" data-id="${c.id}"><div class="e">${c.emoji}</div><div class="n">${c.name}</div><div class="small mute">${c.blurb}</div><div class="bar" style="--c:${c.color}"><i style="width:${Math.round(p.pct*100)}%"></i></div><div class="small mute" style="margin-top:4px">${p.seen}/${p.total} met</div></button>`}).join('')+`</div>`}
+function vCat(){
+  const c=CAT[V.cat],p=prog(c.id);
+  return `<button class="btn ghost" data-act="tab" data-t="topics">← Topics</button><h1 style="margin-top:12px">${c.emoji} ${c.name}</h1><div class="row" style="margin:6px 0 10px"><div class="bar" style="--c:${c.color}"><i style="width:${Math.round(p.pct*100)}%"></i></div><div class="small mute" style="flex:none">${p.seen}/${p.total}</div></div>
+  <div class="row"><button class="btn" style="background:${c.color}" data-act="session" data-id="${c.id}">▶ Study this topic</button><button class="btn ghost" data-act="quiz" data-id="${c.id}">🎧 Quiz</button></div>
+  <div style="margin-top:8px">`+CARDS.filter(x=>x.cat===c.id).map(x=>li(x,CARDS.filter(y=>y.cat===c.id).map(y=>y.id))).join('')+`</div>`}
+function li(x,list){const s=S.cards[x.id];const st=!s?'':s.b>=3?'s2':'s1';return `<div class="li" data-act="view" data-id="${x.id}" data-list="${list.join(',')}"><div class="ar">${esc(x.ar)}</div><div class="m"><div class="ph">${phr(x.ph)}</div><div class="en">${esc(x.en)}</div></div>${S.fav[x.id]?'<span style="color:var(--gold)">★</span>':''}<span class="st ${st}"></span></div>`}
+function vQuick(){
+  const chips=[['all','All'],['fav','★ Saved']].concat(CATS.map(c=>[c.id,c.emoji]));
+  return `<h1>Phrasebook</h1><div class="mute small">Quick lookup for when you need it. Tap any card to show it full-screen.</div><div style="margin-top:10px"><input type="search" id="q" placeholder="Search English, Arabic or sound" value="${esc(V.q)}" autocomplete="off"></div>
+  <div class="chips">${chips.map(c=>`<button class="${V.chip===c[0]?'on':''}" data-act="chip" data-id="${c[0]}">${c[1]}</button>`).join('')}</div><div id="qres"></div>
+  <details><summary>🔤 Sound guide (Egyptian)</summary><table>
+  <tr><td class="a ar">ع</td><td><b>'</b> a squeezed, throaty sound. Practise: say "ah" while tightening your throat.</td></tr>
+  <tr><td class="a ar">ح</td><td><b>h</b> a breathy h from the throat, like fogging a window.</td></tr>
+  <tr><td class="a ar">خ</td><td><b>kh</b> like the "ch" in Scottish "loch".</td></tr>
+  <tr><td class="a ar">غ</td><td><b>gh</b> a soft gargle, like a French "r".</td></tr>
+  <tr><td class="a ar">ق</td><td><b>'</b> in Egyptian this is a quick catch in the throat, like the break in "uh-oh".</td></tr>
+  <tr><td class="a ar">ج</td><td><b>g</b> always a hard "g" as in "go".</td></tr>
+  <tr><td colspan="2"><b>CAPS</b> = the stressed syllable (shown in orange). <b>aa, ee, oo</b> = long vowels.</td></tr></table></details>`}
+function quickRes(){
+  const q=V.q.trim().toLowerCase();
+  let list=CARDS.filter(c=>V.chip==='all'||(V.chip==='fav'?S.fav[c.id]:c.cat===V.chip)).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ph.toLowerCase().includes(q)||c.ar.includes(q)||c.note.toLowerCase().includes(q));
+  const ids=list.map(c=>c.id);const el=$('#qres');if(!el)return;
+  el.innerHTML=list.length?list.slice(0,80).map(c=>li(c,ids)).join(''):'<div class="card mute">Nothing found.'+(V.chip==='fav'?' Tap ☆ on any card to save it here.':'')+'</div>'}
+function vProg(){
+  const o=overall(),t=today();
+  let bars='';for(let i=13;i>=0;i--){const n=S.log[dkey(t-i)]||0;bars+=`<div class="${n?'':'z'}" style="height:${n?Math.min(100,10+n*3):4}%" title="${dkey(t-i)}: ${n}"></div>`}
+  const hist=S.sessions.slice(0,8).map((s,i)=>`<div class="li" style="cursor:default"><div class="m"><b>${esc(s.name)}</b><div class="small mute">${new Date(s.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · ${s.ids.length} cards</div></div><button class="btn ghost" data-act="replay" data-i="${i}">↻ Replay</button></div>`).join('')||'<div class="mute small">Finished sessions appear here so you can retake them.</div>';
+  return `<h1>Progress</h1>${banner()}<div class="card row"><div style="flex:none">${ring(o.pct,96,'var(--teal)',Math.round(o.pct*100)+'%')}</div><div><b>${o.seen}</b> of ${o.total} met<br><b>${o.mast}</b> solid (you recall them easily)<br><b>${streak()}</b> day streak</div></div>
+  <h2>Last 14 days</h2><div class="card"><div class="hist">${bars}</div><div class="small mute">Cards practised per day</div></div>
+  <h2>By topic</h2><div class="card">`+CATS.map(c=>{const p=prog(c.id);return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${c.emoji} ${c.name}</span><span class="small mute" style="flex:none">${Math.round(p.pct*100)}%</span></div><div class="bar" style="--c:${c.color}"><i style="width:${Math.round(p.pct*100)}%"></i></div></div>`}).join('')+`</div>
+  <h2>Retake a session</h2>${hist}
+  <h2>Settings</h2><div class="card"><div class="small mute">New words per session</div><div class="seg" style="margin:6px 0 12px">${[5,8,12].map(n=>`<button class="${S.set.n===n?'on':''}" data-act="setn" data-n="${n}">${n}</button>`).join('')}</div>
+  <div class="small mute">Playback speed</div><div class="seg" style="margin:6px 0 12px">${[[0.6,'Slow'],[0.8,'Normal'],[1,'Fast']].map(x=>`<button class="${S.set.rate===x[0]?'on':''}" data-act="setr" data-n="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="small mute">Auto-play audio on reveal</div><div class="seg" style="margin:6px 0 12px"><button class="${S.set.auto?'on':''}" data-act="seta" data-n="1">On</button><button class="${!S.set.auto?'on':''}" data-act="seta" data-n="0">Off</button></div>
+  <button class="btn ghost" data-act="reset">Reset all progress</button></div>
+  <div class="small mute" style="margin-top:14px">Audio uses your device's built-in Arabic voice. It reads standard Arabic, so Egyptian pronunciation can differ slightly. Follow the phonetics for the Egyptian sound.</div>`}
+
+/* ---------- card face ---------- */
+function face(c){const k=CAT[c.cat];
+  const warn=(voices.length&&!arVoice())?'<div class="banner">No Arabic voice found on this device. On iPhone try Settings > Accessibility > Spoken Content > Voices > Arabic.</div>':'';
+  return `<div class="face"><span class="chip" style="background:${k.color}">${k.emoji} ${k.name}</span><div class="ar ${sz(c.ar)}">${esc(c.ar)}</div><div class="ph">${phr(c.ph)}</div><div class="en">${esc(c.en)}</div>${c.note?`<div class="note">💡 ${esc(c.note)}</div>`:''}<div class="aud"><button class="btn" data-act="play" data-id="${c.id}">🔊 Play <span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button><button class="btn ghost" data-act="slow" data-id="${c.id}">🐢 Slow</button><button class="btn ghost star ${S.fav[c.id]?'on':''}" data-act="fav" data-id="${c.id}">${S.fav[c.id]?'★':'☆'}</button></div>${warn}</div>`}
+function ovShow(h){const o=$('#ov');o.hidden=false;o.innerHTML='<div class="in">'+h+'</div>';o.scrollTop=0}
+function ovHide(){try{speechSynthesis.cancel()}catch(e){}$('#ov').hidden=true;$('#ov').innerHTML='';SES=null;QZ=null;VW=null;render()}
+
+/* ---------- viewer ---------- */
+let VW=null;
+function viewer(){const c=BY[VW.list[VW.i]];const n=VW.list.length;
+  ovShow(`<div class="top"><button class="x" data-act="close">✕</button><div class="grow mute small">${VW.i+1} / ${n}</div></div><div class="card grow" style="display:flex;flex-direction:column;justify-content:center">${face(c)}</div>${n>1?'<div class="row"><button class="btn ghost" data-act="vprev">← Prev</button><button class="btn ghost" data-act="vnext">Next →</button></div>':''}`)}
+
+/* ---------- session ---------- */
+let SES=null;
+function startSession(o){
+  const t=today();let queue=[];
+  if(o.ids){queue=o.ids.map(id=>({id,k:'rev'}))}else{
+    const pool=o.cat?CARDS.filter(c=>c.cat===o.cat):CARDS;
+    const due=pool.filter(c=>S.cards[c.id]&&S.cards[c.id].d<=t).sort((a,b)=>S.cards[a.id].d-S.cards[b.id].d).slice(0,12);
+    const fresh=pool.filter(c=>!S.cards[c.id]).slice(0,o.more||S.set.n);
+    queue=fresh.map(c=>({id:c.id,k:'new'})).concat(due.map(c=>({id:c.id,k:'rev'})))}
+  if(!queue.length){toast('Nothing due right now. Try a quiz or another topic.');return}
+  SES={name:o.name||(o.cat?CAT[o.cat].name:'Daily session'),cat:o.cat||null,queue,total:queue.length,done:0,ids:[...new Set(queue.map(q=>q.id))],again:0,t0:Date.now(),reveal:false,retry:{}};
+  renderSession()}
+function renderSession(){
+  if(!SES.queue.length)return finishSession();
+  const q=SES.queue[0],c=BY[q.id];const pct=Math.round(100*SES.done/SES.total);
+  const top=`<div class="top"><button class="x" data-act="close">✕</button><div class="bar"><i style="width:${pct}%"></i></div><div class="small mute">${SES.done}/${SES.total}</div></div>`;
+  if(q.k==='new'){ovShow(top+`<div><span class="badge">NEW</span></div><div class="card grow" style="display:flex;flex-direction:column;justify-content:center">${face(c)}</div><button class="btn big" data-act="teach">Got it, test me later →</button>`)}
+  else if(!SES.reveal){ovShow(top+`<div><span class="badge t">RECALL</span></div><div class="grow"><div class="prompt">${esc(c.en)}</div><div class="mute" style="text-align:center">Say it out loud in Arabic, then check.</div></div><button class="btn big" data-act="reveal">Show answer</button>`)}
+  else{ovShow(top+`<div><span class="badge t">RECALL</span></div><div class="card grow" style="display:flex;flex-direction:column;justify-content:center">${face(c)}</div><div class="rate"><button class="btn bad" data-act="rate" data-r="again">✗<span>Again</span></button><button class="btn gold" data-act="rate" data-r="hard">~<span>Hard</span></button><button class="btn ok" data-act="rate" data-r="good">✓<span>Good</span></button><button class="btn" data-act="rate" data-r="easy">★<span>Easy</span></button></div>`);if(S.set.auto)say(c.ar)}}
+function finishSession(){
+  const secs=Math.max(1,Math.round((Date.now()-SES.t0)/1000));
+  if(!SES.saved){S.sessions.unshift({t:Date.now(),name:SES.name,ids:SES.ids,cat:SES.cat});S.sessions=S.sessions.slice(0,30);save();SES.saved=true}
+  const pool=SES.cat?CARDS.filter(c=>c.cat===SES.cat):CARDS;const left=pool.filter(c=>!S.cards[c.id]).length;
+  ovShow(`<div class="grow" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div style="font-size:3.5rem">🎉</div><div class="ar" style="font-size:2.2rem">برافو</div><h1>Session complete</h1><p class="mute">${SES.ids.length} cards · ${Math.floor(secs/60)}m ${secs%60}s · ${SES.again} to revisit</p><p>Come back tomorrow: your hard cards return sooner and easy ones later.</p></div>
+  <div class="row wrap">${left?'<button class="btn coral" data-act="more">+5 new words</button>':''}<button class="btn ghost" data-act="replaycur">↻ Retake</button></div><button class="btn big" style="margin-top:10px" data-act="close">Done</button>`)}
+
+/* ---------- quiz ---------- */
+let QZ=null;
+function startQuiz(catId){
+  const pool=catId?CARDS.filter(c=>c.cat===catId):CARDS;const seen=pool.filter(c=>S.cards[c.id]);
+  if(!catId&&seen.length<3){toast('Do a session first, then quiz yourself.');return}
+  const scope=seen.length>=3?seen:pool;
+  const qs=shuffle(scope).slice(0,8).map(c=>{const others=shuffle(CARDS.filter(x=>x.id!==c.id&&x.en!==c.en));const d=others.filter(x=>x.cat===c.cat).slice(0,2).concat(others.filter(x=>x.cat!==c.cat)).slice(0,3);
+    return{id:c.id,type:['listen','ar2en','en2ar'][Math.floor(Math.random()*3)],opts:shuffle([c.id].concat(d.map(x=>x.id)))}});
+  QZ={qs,i:0,score:0,ans:null,name:catId?CAT[catId].name:'Mixed quiz'};renderQuiz()}
+function renderQuiz(){
+  if(QZ.i>=QZ.qs.length){return ovShow(`<div class="grow" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div style="font-size:3.5rem">${QZ.score>=QZ.qs.length*.7?'🏆':'💪'}</div><h1>${QZ.score} / ${QZ.qs.length}</h1><p class="mute">Missed words come back in your next session.</p></div><button class="btn big" data-act="close">Done</button>`)}
+  const q=QZ.qs[QZ.i],c=BY[q.id];const top=`<div class="top"><button class="x" data-act="close">✕</button><div class="bar"><i style="width:${Math.round(100*QZ.i/QZ.qs.length)}%"></i></div><div class="small mute">${QZ.i+1}/${QZ.qs.length}</div></div>`;
+  let head='',optf;
+  if(q.type==='listen'){head=`<div class="prompt" style="margin:16px 0">What did you hear?</div><div style="text-align:center;margin-bottom:10px"><button class="btn big" style="width:auto" data-act="play" data-id="${c.id}">🔊 Play <span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button></div>`;optf=x=>esc(x.en)}
+  else if(q.type==='ar2en'){head=`<div class="ar" style="font-size:2.6rem;text-align:center;margin-top:14px">${esc(c.ar)}</div><div class="ph" style="text-align:center;font-size:1.2rem">${phr(c.ph)}</div><div class="prompt" style="font-size:1.1rem;margin:10px 0">What does it mean?</div>`;optf=x=>esc(x.en)}
+  else{head=`<div class="prompt" style="margin:16px 0">${esc(c.en)}</div>`;optf=x=>`<div class="ar">${esc(x.ar)}</div><div class="ph small">${phr(x.ph)}</div>`}
+  const ans=QZ.ans;
+  const opts=q.opts.map(id=>{const x=BY[id];let cl='opt';if(ans){if(id===q.id)cl+=' right';else if(id===ans)cl+=' wrong'}return `<button class="${cl}" ${ans?'disabled':''} data-act="qa" data-id="${id}">${optf(x)}</button>`}).join('');
+  ovShow(top+head+opts+(ans?`<div class="card">${ans===q.id?'<b style="color:var(--ok)">Correct!</b>':'<b style="color:var(--bad)">Not quite.</b>'}<div class="ar" style="font-size:1.8rem;text-align:center">${esc(c.ar)}</div><div class="ph" style="text-align:center">${phr(c.ph)} · ${esc(c.en)}</div></div><button class="btn big" data-act="qnext">${QZ.i+1<QZ.qs.length?'Next →':'See score'}</button>`:''));
+  if(q.type==='listen'&&!ans)say(c.ar)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
+  switch(a){
+  case'tab':go(t.dataset.t,null);break;
+  case'cat':go('cat',id);break;
+  case'chip':V.chip=id;render();break;
+  case'play':playId(id,false);break;
+  case'slow':playId(id,true);break;
+  case'fav':if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();t.classList.toggle('on',!!S.fav[id]);t.textContent=S.fav[id]?'★':'☆';break;
+  case'view':VW={list:t.dataset.list.split(','),i:t.dataset.list.split(',').indexOf(id)};viewer();break;
+  case'vprev':VW.i=(VW.i-1+VW.list.length)%VW.list.length;viewer();break;
+  case'vnext':VW.i=(VW.i+1)%VW.list.length;viewer();break;
+  case'close':ovHide();break;
+  case'session':startSession({cat:id||null});break;
+  case'teach':{const q=SES.queue.shift();S.cards[q.id]={b:0,d:today(),s:1};logAct();save();SES.done++;SES.queue.splice(Math.min(3,SES.queue.length),0,{id:q.id,k:'rev'});SES.total++;SES.reveal=false;renderSession();break}
+  case'reveal':SES.reveal=true;renderSession();break;
+  case'rate':{const q=SES.queue.shift();rate(q.id,t.dataset.r);SES.done++;if(t.dataset.r==='again'){SES.again++;SES.retry[q.id]=(SES.retry[q.id]||0)+1;if(SES.retry[q.id]<=2){SES.queue.push({id:q.id,k:'rev'});SES.total++}}SES.reveal=false;renderSession();break}
+  case'more':{const cat=SES.cat;SES=null;startSession({cat,more:5,name:'Bonus words'});break}
+  case'replaycur':{const ids=SES.ids,name=SES.name;SES=null;startSession({ids,name:name+' (retake)'});break}
+  case'replay':{const s=S.sessions[+t.dataset.i];if(s)startSession({ids:s.ids.slice(),name:s.name+' (retake)'});break}
+  case'quiz':startQuiz(id||null);break;
+  case'qa':if(!QZ.ans){QZ.ans=id;const q=QZ.qs[QZ.i];if(id===q.id)QZ.score++;else{const s=S.cards[q.id];if(s){s.b=Math.max(0,s.b-1);s.d=today()}}logAct();save();renderQuiz()}break;
+  case'qnext':QZ.i++;QZ.ans=null;renderQuiz();break;
+  case'setn':S.set.n=+t.dataset.n;save();render();break;
+  case'setr':S.set.rate=+t.dataset.n;save();render();break;
+  case'seta':S.set.auto=t.dataset.n==='1';save();render();break;
+  case'reset':if(t.dataset.sure){S={cards:{},fav:{},log:{},sessions:[],set:S.set};save();render();toast('Progress reset')}else{t.dataset.sure=1;t.textContent='Tap again to confirm reset';t.classList.add('bad')}break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){V.q=e.target.value;quickRes()}});
+render();
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(!S.offlineOk){S.offlineOk=1;save();toast('Saved for offline use. You can add it to your Home Screen.')}}).catch(()=>{})}}catch(e){}
+</script>
+</body>
+</html>
