@@ -495,11 +495,14 @@ function prOpen(list,i){PR={list,i:i||0,state:'idle',tok:0};$('#pr').hidden=fals
 function prClose(){const o=$('#pr');if(!o)return;liveStop();stopRec();try{if(PA)PA.pause()}catch(e){}if(PR&&PR.url){try{URL.revokeObjectURL(PR.url)}catch(e){}}PR=null;o.hidden=true;o.innerHTML=''}
 function prRender(){
   const c=BY[PR.list[PR.i]],k=CAT[c.cat],n=PR.list.length;
-  $('#pr').innerHTML=`<div class="in"><div class="top"><button class="x" data-act="prclose">✕</button><div class="grow mute small">${PR.i+1} / ${n} · Speaking practice · v3</div></div>
+  $('#pr').innerHTML=`<div class="in"><div class="top"><button class="x" data-act="prclose">✕</button><div class="grow mute small">${PR.i+1} / ${n} · Speaking practice · v4</div></div>
   <div class="card"><div class="face"><span class="chip" style="background:${k.color}">${k.emoji} ${k.name}</span><div class="ar ${sz(c.ar)}">${esc(c.ar)}</div><div class="ph">${phr(c.ph)}</div><div class="en">${esc(c.en)}</div><div class="aud"><button class="btn" data-act="play" data-id="${c.id}">🔊 Listen <span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button><button class="btn ghost" data-act="slow" data-id="${c.id}">🐢 Slow</button></div></div></div>
   <div id="prbody">${prBody()}</div>${n>1?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="prprev">← Prev</button><button class="btn ghost" data-act="prnext">Next →</button></div>':''}</div>`}
 function prUpd(){const b=$('#prbody');if(b)b.innerHTML=prBody()}
-function prBody(){
+function prBody(){return prBody0()+((PR.state==='listen'||PR.state==='rec')?'':langSel())}
+const LANGS=[['ar-EG','Egyptian'],['ar-SA','Saudi'],['ar-AE','Gulf']];
+function langSel(){const cur=S.set.sr||'ar-EG';return `<div class="small mute" style="text-align:center;margin-top:14px">Recogniser accent (try each, keep the one that understands you best)</div><div class="seg" style="margin:6px auto 0;max-width:340px">${LANGS.map(x=>`<button class="${cur===x[0]?'on':''}" data-act="prlang" data-n="${x[0]}">${x[1]}</button>`).join('')}</div>`}
+function prBody0(){
   const c=BY[PR.list[PR.i]];
   if(PR.state==='listen')return '<button class="mic on" data-act="prstop">⏹</button><div style="text-align:center">Listening... say it now</div>';
   if(PR.state==='err')return `<div class="banner">${esc(ERRS[PR.err]||('Speech recognition error: '+PR.err))}</div><div class="small mute" style="margin-bottom:8px">Debug: ${esc((PR.dbg||[]).join(', '))}</div><div class="row wrap"><button class="btn" data-act="prmic">🎤 Try again</button><button class="btn ghost" data-act="prrec">🎙 Record and compare</button></div>`;
@@ -530,7 +533,7 @@ function prListen(){
     PR.state='listen';dl('armed');prUpd();liveIdle()};
   if(LIVE){dl('live session');arm();return}
   const r=new SR();LIVE=r;dl('new');
-  r.lang='ar-EG';r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
+  r.lang=S.set.sr||'ar-EG';dl('lang '+r.lang);r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   const wd=setTimeout(()=>{if(LIVE===r&&!r.__up){dl('stuck');liveStop();armFail('stuck')}},5000);
   ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend'].forEach(n=>{r['on'+n]=()=>{if(r.__dead)return;if(n==='audiostart'){r.__up=true;clearTimeout(wd)}dl(n)}});
   r.onresult=e=>{if(r.__dead)return;dl('result');const a=ARM;if(!a)return;disarm();
@@ -584,6 +587,7 @@ document.addEventListener('click',e=>{
   case'say':{const list=(VW&&VW.list.includes(id))?VW.list:[id];prOpen(list,list.indexOf(id));break}
   case'speak':{let list;if(id)list=CARDS.filter(c=>c.cat===id).map(c=>c.id);else{const seen=CARDS.filter(c=>S.cards[c.id]);list=shuffle(seen.length>=3?seen:CARDS.slice(0,10)).slice(0,10).map(c=>c.id)}prOpen(list,0);break}
   case'prclose':prClose();break;
+  case'prlang':S.set.sr=t.dataset.n;save();liveStop();if(PR){PR.state='idle';PR.res=null;prUpd()}break;
   case'prmic':prListen(false);break;
   case'prstop':disarm();PR.state='idle';prUpd();break;
   case'prnext':prGo(1);break;
