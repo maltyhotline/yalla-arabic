@@ -319,7 +319,7 @@ function arVoice(){return voices.find(v=>/^ar[-_]eg/i.test(v.lang))||voices.find
 function wave(on){document.querySelectorAll('.wave').forEach(w=>w.classList.toggle('on',!!on))}
 let UT=null;
 function vinfo(){lv();const ar=voices.filter(v=>/^ar/i.test(v.lang));return voices.length+' voices on this device. Arabic: '+(ar.length?ar.map(v=>v.name+' ('+v.lang+')').join(', '):'none found')}
-function say(txt,slow,test){
+function say(txt,slow,test){try{if(LIVE||ARM){liveStop();if(PR&&PR.state==='listen'){PR.state='idle';prUpd()}}}catch(e){}
   if(!('speechSynthesis' in window)){toast('Speech is not available in this browser');return}
   try{const ss=window.speechSynthesis;lv();
     if(ss.speaking||ss.pending)ss.cancel();
@@ -495,7 +495,7 @@ function prOpen(list,i){PR={list,i:i||0,state:'idle',tok:0};$('#pr').hidden=fals
 function prClose(){const o=$('#pr');if(!o)return;liveStop();stopRec();try{if(PA)PA.pause()}catch(e){}if(PR&&PR.url){try{URL.revokeObjectURL(PR.url)}catch(e){}}PR=null;o.hidden=true;o.innerHTML=''}
 function prRender(){
   const c=BY[PR.list[PR.i]],k=CAT[c.cat],n=PR.list.length;
-  $('#pr').innerHTML=`<div class="in"><div class="top"><button class="x" data-act="prclose">✕</button><div class="grow mute small">${PR.i+1} / ${n} · Speaking practice · v5</div></div>
+  $('#pr').innerHTML=`<div class="in"><div class="top"><button class="x" data-act="prclose">✕</button><div class="grow mute small">${PR.i+1} / ${n} · Speaking practice · v6</div></div>
   <div class="card"><div class="face"><span class="chip" style="background:${k.color}">${k.emoji} ${k.name}</span><div class="ar ${sz(c.ar)}">${esc(c.ar)}</div><div class="ph">${phr(c.ph)}</div><div class="en">${esc(c.en)}</div><div class="aud"><button class="btn" data-act="play" data-id="${c.id}">🔊 Listen <span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button><button class="btn ghost" data-act="slow" data-id="${c.id}">🐢 Slow</button></div></div></div>
   <div id="prbody">${prBody()}</div>${n>1?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="prprev">← Prev</button><button class="btn ghost" data-act="prnext">Next →</button></div>':''}</div>`}
 function prUpd(){const b=$('#prbody');if(b)b.innerHTML=prBody()}
@@ -522,7 +522,7 @@ function prReload(){try{sessionStorage.setItem('yallaResume',JSON.stringify({lis
 function dl(m){DBG.push(m+'@'+(Date.now()-T00));if(DBG.length>40)DBG.shift();if(PR)PR.dbg=DBG.slice()}
 function liveStop(){clearTimeout(LIVET);const r=LIVE;LIVE=null;ARM=null;if(r){r.__dead=true;try{r.abort()}catch(e){}}}
 function disarm(){if(ARM){clearTimeout(ARM.t);ARM=null}}
-function armFail(code){const a=ARM;if(!a)return;disarm();if(PR){PR.state='err';PR.err=code;prUpd()}}
+function armFail(code){const a=ARM;if(!a)return;disarm();liveStop();if(PR){PR.state='err';PR.err=code;prUpd()}}
 function liveIdle(){clearTimeout(LIVET);LIVET=setTimeout(()=>{if(!ARM)liveStop()},300000)}
 function prListen(){
   if(!SR){PR.state='err';PR.err='unsupported';prUpd();return}
@@ -539,9 +539,9 @@ function prListen(){
   r.lang=S.set.sr||'ar-EG';dl('lang '+r.lang);r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   const wd=setTimeout(()=>{if(LIVE===r&&!r.__up){dl('stuck');liveStop();armFail('stuck')}},5000);
   ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend'].forEach(n=>{r['on'+n]=()=>{if(r.__dead)return;if(n==='audiostart'){r.__up=true;clearTimeout(wd)}dl(n)}});
-  r.onresult=e=>{if(r.__dead)return;dl('result');const a=ARM;if(!a)return;disarm();
+  r.onresult=e=>{if(r.__dead)return;dl('result');const a=ARM;if(!a){liveStop();return}disarm();
     const last=e.results[e.results.length-1],alts=[];for(let j=0;j<last.length;j++)alts.push(last[j].transcript);
-    if(PR&&PR.list[PR.i]===a.id)prDone(a.id,alts)};
+    if(PR&&PR.list[PR.i]===a.id)prDone(a.id,alts);liveStop()};
   r.onerror=e=>{if(r.__dead)return;dl('error '+e.error);if(e.error==='no-speech')return;armFail(e.error)};
   r.onend=()=>{if(r.__dead)return;dl('end');clearTimeout(wd);if(LIVE===r)LIVE=null;if(ARM)armFail('aborted')};
   arm();
