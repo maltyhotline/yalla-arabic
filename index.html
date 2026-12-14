@@ -490,12 +490,12 @@ function scoreOne(card,heard){
 function scoreBest(card,alts){let best=null;alts.forEach(a=>{const r=scoreOne(card,a);if(!best||r.score>best.score)best=r});return best||{score:0,words:[],heard:''}}
 function fbMsg(sc){return sc>=.9?['🌟','Excellent. That was recognised clearly.']:sc>=.7?['👍','Good. Nearly there.']:sc>=.4?['🔁','Getting there. Listen again, slow down, and try once more.']:['🎧','Not recognised. Listen first, then try again more slowly.']}
 const ERRS={'not-allowed':'Microphone or speech recognition is blocked. In Safari, tap the aA menu > Website Settings and allow Microphone. Also check Settings > Privacy & Security > Speech Recognition, and that Dictation is on in Settings > General > Keyboard. If you opened the app from the Home Screen, try the same address in a normal Safari tab.','service-not-allowed':'Speech recognition is not allowed here. Check Settings > General > Keyboard > Enable Dictation, and Settings > Privacy & Security > Speech Recognition. If you opened the app from the Home Screen, try a normal Safari tab.','no-speech':'I did not hear anything. Move closer to the microphone and try again.','network':'Speech recognition needs an internet connection on this device. Use Record and compare when you are offline.','language-not-supported':'Arabic (Egypt) is not supported for speech recognition on this device. Use Record and compare instead.','unsupported':'Speech recognition is not available in this browser or mode. Use Record and compare instead.','norec':'Recording is not available in this browser.','audio-capture':'No microphone found, or it is in use by another app.','stuck':'The microphone did not start. Close the app completely (swipe it away), reopen it, and try again.','aborted':'Speech recognition was interrupted. Tap the microphone to try again.'};
-let PR=null,RC=null,REC=null,PA=null;
+let PR=null,REC=null,PA=null;
 function prOpen(list,i){PR={list,i:i||0,state:'idle',tok:0};$('#pr').hidden=false;prRender()}
-function prClose(){const o=$('#pr');if(!o)return;if(PR)PR.tok++;try{if(RC)RC.abort()}catch(e){}RC=null;stopRec();try{if(PA)PA.pause()}catch(e){}if(PR&&PR.url){try{URL.revokeObjectURL(PR.url)}catch(e){}}PR=null;o.hidden=true;o.innerHTML=''}
+function prClose(){const o=$('#pr');if(!o)return;liveStop();stopRec();try{if(PA)PA.pause()}catch(e){}if(PR&&PR.url){try{URL.revokeObjectURL(PR.url)}catch(e){}}PR=null;o.hidden=true;o.innerHTML=''}
 function prRender(){
   const c=BY[PR.list[PR.i]],k=CAT[c.cat],n=PR.list.length;
-  $('#pr').innerHTML=`<div class="in"><div class="top"><button class="x" data-act="prclose">✕</button><div class="grow mute small">${PR.i+1} / ${n} · Speaking practice</div></div>
+  $('#pr').innerHTML=`<div class="in"><div class="top"><button class="x" data-act="prclose">✕</button><div class="grow mute small">${PR.i+1} / ${n} · Speaking practice · v3</div></div>
   <div class="card"><div class="face"><span class="chip" style="background:${k.color}">${k.emoji} ${k.name}</span><div class="ar ${sz(c.ar)}">${esc(c.ar)}</div><div class="ph">${phr(c.ph)}</div><div class="en">${esc(c.en)}</div><div class="aud"><button class="btn" data-act="play" data-id="${c.id}">🔊 Listen <span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button><button class="btn ghost" data-act="slow" data-id="${c.id}">🐢 Slow</button></div></div></div>
   <div id="prbody">${prBody()}</div>${n>1?'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="prprev">← Prev</button><button class="btn ghost" data-act="prnext">Next →</button></div>':''}</div>`}
 function prUpd(){const b=$('#prbody');if(b)b.innerHTML=prBody()}
@@ -513,44 +513,40 @@ function prBody(){
     return `<div class="card" style="text-align:center">${ring(r.score,96,col,pct+'%')}<div style="font-size:1.2rem;margin:6px 0">${m[0]} ${m[1]}</div><div class="small mute">Tap a word to hear it slowly</div><div style="direction:rtl">${r.words.map(x=>`<span class="wd ${x.s>=.85?'g':x.s>=.5?'a':'r'}" data-act="prword" data-w="${esc(x.o)}">${esc(x.o)}</span>`).join('')}</div><div class="small mute" style="margin-top:8px">Heard: <span class="ar" style="font-size:1.1rem">${esc(r.heard)||'nothing clear'}</span></div>${tip}<div class="small mute" style="margin-top:6px">This shows whether the speech recogniser understood you. It cannot judge each sound, so use it as a guide.</div><div class="small mute" style="margin-top:4px">Debug: ${esc((PR.dbg||[]).join(', '))}</div></div><div class="row wrap"><button class="btn ghost" data-act="prmic">🎤 Try again</button><button class="btn" data-act="prnext">Next →</button></div>`}
   const note=SR?'':'<div class="banner">'+ERRS.unsupported+'</div>';
   return note+(SR?'<button class="mic" data-act="prmic">🎤</button><div style="text-align:center">Tap the microphone, then say it in Egyptian Arabic.</div>':'')+'<div style="text-align:center;margin-top:12px"><button class="btn ghost" data-act="prrec">🎙 Record and compare</button></div>'}
-let SR_OK=false,LASTEND=0;
-function prListen(retry){
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&typeof liveStop==='function')liveStop()});
+let ARM=null,LIVE=null,LIVET=null,DBG=[],T00=0;
+function dl(m){DBG.push(m+'@'+(Date.now()-T00));if(DBG.length>40)DBG.shift();if(PR)PR.dbg=DBG.slice()}
+function liveStop(){clearTimeout(LIVET);const r=LIVE;LIVE=null;ARM=null;if(r){r.__dead=true;try{r.abort()}catch(e){}}}
+function disarm(){if(ARM){clearTimeout(ARM.t);ARM=null}}
+function armFail(code){const a=ARM;if(!a)return;disarm();if(PR){PR.state='err';PR.err=code;prUpd()}}
+function liveIdle(){clearTimeout(LIVET);LIVET=setTimeout(()=>{if(!ARM)liveStop()},300000)}
+function prListen(){
   if(!SR){PR.state='err';PR.err='unsupported';prUpd();return}
-  stopRec();
-  const tok=++PR.tok,id=PR.list[PR.i];if(!retry){PR.dbg=[];PR.retried=false}
-  const T0=Date.now();
-  const lg=m=>{if(PR&&PR.tok===tok)PR.dbg.push(m+'@'+(Date.now()-T0))};
-  PR.state='listen';prUpd();
-  if(RC){const old=RC;RC=null;try{old.abort()}catch(e){}lg('abort old')}
-  const go=()=>{
-    if(!PR||PR.tok!==tok)return;
-    // wait for any spoken audio to finish, so it cannot steal the audio session
-    let sp=false;try{sp=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
-    if(sp&&Date.now()-T0<4000){setTimeout(go,150);return}
-    if(sp){try{speechSynthesis.cancel()}catch(e){}lg('cancelled speech')}
-    const gap=Date.now()-LASTEND;
-    if(gap<1500){setTimeout(go,1500-gap);return}
-    const r=new SR();lg('new');
-    RC=r;let done=false,started=false;
-    r.lang='ar-EG';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
-    const wd=setTimeout(()=>{if(done||started||!PR||PR.tok!==tok)return;done=true;try{r.abort()}catch(e){}PR.state='err';PR.err='stuck';prUpd()},5000);
-    const fail=code=>{if(done)return;done=true;clearTimeout(wd);
-      if((code==='aborted'||code==='audio-capture'||code==='service-not-allowed')&&!PR.retried){lg('retry after '+code);PR.retried=true;LASTEND=Date.now();setTimeout(()=>{if(PR&&PR.tok===tok)prListen(true)},50);return}
-      PR.state='err';PR.err=code;prUpd()};
-    ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend'].forEach(n=>{r['on'+n]=()=>{if(!PR||PR.tok!==tok)return;started=true;if(n==='audiostart')SR_OK=true;lg(n)}});
-    r.onresult=e=>{if(!PR||PR.tok!==tok||done)return;done=true;started=true;SR_OK=true;clearTimeout(wd);LASTEND=Date.now();lg('result');const alts=[];for(let k=0;k<e.results.length;k++)for(let j=0;j<e.results[k].length;j++)alts.push(e.results[k][j].transcript);prDone(id,alts)};
-    r.onerror=e=>{if(!PR||PR.tok!==tok)return;lg('error '+e.error);if(e.error==='aborted'&&done)return;fail(e.error)};
-    r.onend=()=>{LASTEND=Date.now();if(RC===r)RC=null;if(!PR||PR.tok!==tok){return}lg('end');if(!done)fail('no-speech')};
-    try{r.start()}catch(e){lg('start threw '+(e.message||e.name));fail(e.name==='InvalidStateError'?'aborted':(e.message||'start-failed'))}
-  };
-  setTimeout(go,60)}
+  try{speechSynthesis.cancel()}catch(e){}stopRec();disarm();
+  if(PR.state!=='listen'){DBG=[];T00=Date.now()}
+  const id=PR.list[PR.i];
+  const arm=()=>{
+    ARM={id,t:setTimeout(()=>armFail('no-speech'),12000)};
+    PR.state='listen';dl('armed');prUpd();liveIdle()};
+  if(LIVE){dl('live session');arm();return}
+  const r=new SR();LIVE=r;dl('new');
+  r.lang='ar-EG';r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
+  const wd=setTimeout(()=>{if(LIVE===r&&!r.__up){dl('stuck');liveStop();armFail('stuck')}},5000);
+  ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend'].forEach(n=>{r['on'+n]=()=>{if(r.__dead)return;if(n==='audiostart'){r.__up=true;clearTimeout(wd)}dl(n)}});
+  r.onresult=e=>{if(r.__dead)return;dl('result');const a=ARM;if(!a)return;disarm();
+    const last=e.results[e.results.length-1],alts=[];for(let j=0;j<last.length;j++)alts.push(last[j].transcript);
+    if(PR&&PR.list[PR.i]===a.id)prDone(a.id,alts)};
+  r.onerror=e=>{if(r.__dead)return;dl('error '+e.error);if(e.error==='no-speech')return;armFail(e.error)};
+  r.onend=()=>{if(r.__dead)return;dl('end');clearTimeout(wd);if(LIVE===r)LIVE=null;if(ARM)armFail('aborted')};
+  arm();
+  try{r.start()}catch(e){dl('start threw '+(e.message||e.name));liveStop();armFail('aborted')}}
 function prDone(id,alts){
   const res=scoreBest(BY[id],alts),pct=Math.round(res.score*100),o=S.pron[id]||{best:0,n:0};
   S.pron[id]={best:Math.max(o.best,pct),last:pct,n:o.n+1};logAct();save();PR.res=res;PR.state='result';prUpd()}
-function prGo(d){PR.tok++;try{if(RC)RC.abort()}catch(e){}RC=null;stopRec();PR.i=(PR.i+d+PR.list.length)%PR.list.length;PR.state='idle';PR.res=null;prRender()}
+function prGo(d){disarm();stopRec();PR.i=(PR.i+d+PR.list.length)%PR.list.length;PR.state='idle';PR.res=null;prRender()}
 async function recStart(){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){PR.state='err';PR.err='norec';prUpd();return}
-  try{PR.tok++;try{if(RC)RC.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+  try{liveStop();try{speechSynthesis.cancel()}catch(e){}
     const stream=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(stream),chunks=[];
     mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(PR&&PR.state==='rec'){const b=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});if(PR.url){try{URL.revokeObjectURL(PR.url)}catch(e){}}PR.url=URL.createObjectURL(b);PR.recording=false;prUpd()}};
@@ -589,7 +585,7 @@ document.addEventListener('click',e=>{
   case'speak':{let list;if(id)list=CARDS.filter(c=>c.cat===id).map(c=>c.id);else{const seen=CARDS.filter(c=>S.cards[c.id]);list=shuffle(seen.length>=3?seen:CARDS.slice(0,10)).slice(0,10).map(c=>c.id)}prOpen(list,0);break}
   case'prclose':prClose();break;
   case'prmic':prListen(false);break;
-  case'prstop':try{if(RC)RC.stop()}catch(e){}break;
+  case'prstop':disarm();PR.state='idle';prUpd();break;
   case'prnext':prGo(1);break;
   case'prprev':prGo(-1);break;
   case'prword':say(t.dataset.w,true);break;
