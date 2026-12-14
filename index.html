@@ -513,28 +513,37 @@ function prBody(){
     return `<div class="card" style="text-align:center">${ring(r.score,96,col,pct+'%')}<div style="font-size:1.2rem;margin:6px 0">${m[0]} ${m[1]}</div><div class="small mute">Tap a word to hear it slowly</div><div style="direction:rtl">${r.words.map(x=>`<span class="wd ${x.s>=.85?'g':x.s>=.5?'a':'r'}" data-act="prword" data-w="${esc(x.o)}">${esc(x.o)}</span>`).join('')}</div><div class="small mute" style="margin-top:8px">Heard: <span class="ar" style="font-size:1.1rem">${esc(r.heard)||'nothing clear'}</span></div>${tip}<div class="small mute" style="margin-top:6px">This shows whether the speech recogniser understood you. It cannot judge each sound, so use it as a guide.</div><div class="small mute" style="margin-top:4px">Debug: ${esc((PR.dbg||[]).join(', '))}</div></div><div class="row wrap"><button class="btn ghost" data-act="prmic">🎤 Try again</button><button class="btn" data-act="prnext">Next →</button></div>`}
   const note=SR?'':'<div class="banner">'+ERRS.unsupported+'</div>';
   return note+(SR?'<button class="mic" data-act="prmic">🎤</button><div style="text-align:center">Tap the microphone, then say it in Egyptian Arabic.</div>':'')+'<div style="text-align:center;margin-top:12px"><button class="btn ghost" data-act="prrec">🎙 Record and compare</button></div>'}
-let SRI=null,SR_OK=false;
+let SR_OK=false,LASTEND=0;
 function prListen(retry){
   if(!SR){PR.state='err';PR.err='unsupported';prUpd();return}
-  try{speechSynthesis.cancel()}catch(e){}stopRec();
+  stopRec();
   const tok=++PR.tok,id=PR.list[PR.i];if(!retry){PR.dbg=[];PR.retried=false}
-  const lg=m=>{if(PR&&PR.tok===tok)PR.dbg.push(m)};
+  const T0=Date.now();
+  const lg=m=>{if(PR&&PR.tok===tok)PR.dbg.push(m+'@'+(Date.now()-T0))};
+  PR.state='listen';prUpd();
+  if(RC){const old=RC;RC=null;try{old.abort()}catch(e){}lg('abort old')}
   const go=()=>{
     if(!PR||PR.tok!==tok)return;
-    let r;if(!retry&&SRI){r=SRI;lg('reuse')}else{r=new SR();if(!retry)SRI=r;lg(retry?'fresh':'new')}
+    // wait for any spoken audio to finish, so it cannot steal the audio session
+    let sp=false;try{sp=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+    if(sp&&Date.now()-T0<4000){setTimeout(go,150);return}
+    if(sp){try{speechSynthesis.cancel()}catch(e){}lg('cancelled speech')}
+    const gap=Date.now()-LASTEND;
+    if(gap<1500){setTimeout(go,1500-gap);return}
+    const r=new SR();lg('new');
     RC=r;let done=false,started=false;
     r.lang='ar-EG';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
-    const wd=setTimeout(()=>{if(done||started||!PR||PR.tok!==tok)return;done=true;try{r.abort()}catch(e){}PR.state='err';PR.err='stuck';prUpd()},4000);
+    const wd=setTimeout(()=>{if(done||started||!PR||PR.tok!==tok)return;done=true;try{r.abort()}catch(e){}PR.state='err';PR.err='stuck';prUpd()},5000);
     const fail=code=>{if(done)return;done=true;clearTimeout(wd);
-      if(SR_OK&&!PR.retried&&(code==='aborted'||code==='service-not-allowed'||code==='not-allowed'||code==='audio-capture')){lg('retry after '+code);PR.retried=true;SRI=null;setTimeout(()=>{if(PR&&PR.tok===tok)prListen(true)},350);return}
+      if((code==='aborted'||code==='audio-capture'||code==='service-not-allowed')&&!PR.retried){lg('retry after '+code);PR.retried=true;LASTEND=Date.now();setTimeout(()=>{if(PR&&PR.tok===tok)prListen(true)},50);return}
       PR.state='err';PR.err=code;prUpd()};
     ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend'].forEach(n=>{r['on'+n]=()=>{if(!PR||PR.tok!==tok)return;started=true;if(n==='audiostart')SR_OK=true;lg(n)}});
-    r.onresult=e=>{if(!PR||PR.tok!==tok||done)return;done=true;started=true;SR_OK=true;clearTimeout(wd);lg('result');const alts=[];for(let k=0;k<e.results.length;k++)for(let j=0;j<e.results[k].length;j++)alts.push(e.results[k][j].transcript);prDone(id,alts)};
+    r.onresult=e=>{if(!PR||PR.tok!==tok||done)return;done=true;started=true;SR_OK=true;clearTimeout(wd);LASTEND=Date.now();lg('result');const alts=[];for(let k=0;k<e.results.length;k++)for(let j=0;j<e.results[k].length;j++)alts.push(e.results[k][j].transcript);prDone(id,alts)};
     r.onerror=e=>{if(!PR||PR.tok!==tok)return;lg('error '+e.error);if(e.error==='aborted'&&done)return;fail(e.error)};
-    r.onend=()=>{if(RC===r)RC=null;if(!PR||PR.tok!==tok){return}lg('end');if(!done)fail('no-speech')};
-    try{r.start();PR.state='listen';prUpd()}catch(e){lg('start threw '+(e.message||e.name));fail(e.name==='InvalidStateError'?'aborted':(e.message||'start-failed'))}
+    r.onend=()=>{LASTEND=Date.now();if(RC===r)RC=null;if(!PR||PR.tok!==tok){return}lg('end');if(!done)fail('no-speech')};
+    try{r.start()}catch(e){lg('start threw '+(e.message||e.name));fail(e.name==='InvalidStateError'?'aborted':(e.message||'start-failed'))}
   };
-  if(RC){const old=RC;RC=null;try{old.abort()}catch(e){}setTimeout(go,400)}else go()}
+  setTimeout(go,60)}
 function prDone(id,alts){
   const res=scoreBest(BY[id],alts),pct=Math.round(res.score*100),o=S.pron[id]||{best:0,n:0};
   S.pron[id]={best:Math.max(o.best,pct),last:pct,n:o.n+1};logAct();save();PR.res=res;PR.state='result';prUpd()}
